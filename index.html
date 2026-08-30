@@ -1,0 +1,1774 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ascend LMS — Nền tảng quản lý đào tạo nội bộ</title>
+<style>
+:root{
+  --bg:#f4f4f8; --card:#ffffff; --line:#e7e7ef; --line2:#f0f0f5;
+  --ink:#171a2b; --ink2:#464c63; --mut:#8b90a4;
+  --amber:#e0912f; --amber-s:#fdf4e6;
+  --teal:#2f8f7a; --teal-s:#e9f5f1;
+  --navy:#242e58; --navy-s:#eceef6;
+  --violet:#6b5bd2; --sky:#3d8fd1; --rose:#cf5f7c;
+  --r:12px; --sh:0 1px 2px rgba(23,26,43,.05);
+  --fs:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--fs); background:var(--bg); color:var(--ink);
+  font-size:14px; line-height:1.5; -webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--navy)}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px;border-radius:6px}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- Topbar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:60;background:#fff;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:14px;padding:12px 18px;
+}
+.burger{
+  width:38px;height:38px;border:none;background:transparent;border-radius:9px;
+  display:flex;align-items:center;justify-content:center;flex:0 0 auto;
+}
+.burger:hover{background:var(--line2)}
+.burger span{display:block;width:19px;height:2px;background:var(--ink);position:relative}
+.burger span::before,.burger span::after{content:"";position:absolute;left:0;width:19px;height:2px;background:var(--ink)}
+.burger span::before{top:-6px}.burger span::after{top:6px}
+.search{
+  flex:1;max-width:620px;position:relative;
+}
+.search input{
+  width:100%;padding:11px 14px 11px 40px;border:1px solid var(--line);border-radius:10px;
+  background:#fcfcfd;
+}
+.search input:focus{background:#fff;border-color:#cfd3e2;outline:none;box-shadow:0 0 0 3px rgba(36,46,88,.07)}
+.search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);opacity:.45}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.rolepick{
+  display:flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid var(--line);
+  border-radius:10px;background:#fff;font-weight:600;font-size:13px;
+}
+.bell{width:40px;height:40px;border-radius:10px;border:1px solid transparent;background:transparent;display:flex;align-items:center;justify-content:center;position:relative}
+.bell:hover{background:var(--line2)}
+.bell .dot{position:absolute;top:8px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--rose);border:2px solid #fff}
+
+/* ---------- Layout ---------- */
+.shell{display:flex;min-height:calc(100vh - 63px)}
+.side{
+  width:250px;flex:0 0 250px;background:#232c52;border-right:1px solid #232c52;
+  padding:14px 12px;position:sticky;top:63px;height:calc(100vh - 63px);overflow:auto;
+}
+.brand{display:flex;align-items:center;gap:11px;padding:8px 10px 16px}
+.brand .lg{width:34px;height:34px;border-radius:10px;background:var(--amber);display:flex;align-items:center;justify-content:center;color:#fff;flex:0 0 34px}
+.brand b{color:#fff;font-size:16px;display:block;line-height:1.15}
+.brand span{color:#8f98c0;font-size:9.5px;letter-spacing:.13em;font-weight:700;text-transform:uppercase}
+.shell.collapsed .side{display:none}
+.side .grp{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#7c86b0;font-weight:700;padding:14px 10px 7px}
+.nav{display:flex;align-items:center;gap:11px;padding:10px 11px;border-radius:9px;color:#c3c9e2;font-weight:600;font-size:13.5px;border:none;background:transparent;width:100%;text-align:left;position:relative}
+.nav:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav.on{background:rgba(255,255,255,.11);color:#fff}
+.nav.on::before{content:"";position:absolute;left:-12px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--amber)}
+.nav svg{flex:0 0 18px;opacity:.8}
+.nav .pill{margin-left:auto;background:rgba(224,145,47,.22);color:#f0b467;font-size:11px;font-weight:700;padding:2px 7px;border-radius:20px}
+.main{flex:1;min-width:0;padding:26px 30px 70px}
+.page{display:none}.page.on{display:block}
+.eyebrow{color:var(--amber);font-weight:700;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+h1{font-size:31px;margin:0;letter-spacing:-.02em;font-weight:700}
+.sub{color:var(--mut);margin:5px 0 0;font-size:14px}
+.head-row{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.head-row .acts{margin-left:auto;display:flex;gap:9px;flex-wrap:wrap}
+
+/* ---------- Buttons ---------- */
+.btn{border:1px solid var(--line);background:#fff;padding:9px 15px;border-radius:9px;font-weight:600;font-size:13.5px;display:inline-flex;align-items:center;gap:7px}
+.btn:hover{border-color:#cfd3e2;background:#fbfbfd}
+.btn.pri{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.pri:hover{background:#1b2447}
+.btn.amber{background:var(--amber);border-color:var(--amber);color:#fff}
+.btn.amber:hover{background:#c97e22}
+.btn.sm{padding:6px 11px;font-size:12.5px;border-radius:8px}
+.btn.gh{background:transparent;border-color:transparent;color:var(--ink2)}
+.btn.gh:hover{background:var(--line2)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+
+/* ---------- Filters ---------- */
+.filters{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;box-shadow:var(--sh);margin-bottom:18px}
+.filters .divider{width:1px;height:26px;background:var(--line);margin:0 3px}
+select.f,input.f{padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:13.5px;font-weight:500;min-width:150px}
+select.f:hover{border-color:#cfd3e2}
+label.fl{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;color:var(--ink2)}
+
+/* ---------- KPI ---------- */
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:20px;display:flex;align-items:center;gap:16px;box-shadow:var(--sh)}
+.kpi .ic{width:40px;height:40px;flex:0 0 40px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:var(--navy-s);color:var(--navy)}
+.kpi.a .ic{background:var(--amber-s);color:var(--amber)}
+.kpi.t .ic{background:var(--teal-s);color:var(--teal)}
+.kpi .lb{color:var(--ink2);font-size:13.5px;font-weight:600}
+.kpi .vl{font-size:29px;font-weight:700;letter-spacing:-.02em;margin-top:2px}
+.kpi .dl{font-size:12px;color:var(--mut);margin-top:3px}
+.kpi .up{color:var(--teal);font-weight:700}
+.kpi .down{color:var(--rose);font-weight:700}
+
+/* ---------- Tabs ---------- */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:24px 0 18px;overflow-x:auto}
+.tab{border:none;background:transparent;padding:12px 16px;font-weight:600;color:var(--mut);font-size:14px;border-bottom:2px solid transparent;white-space:nowrap;margin-bottom:-1px}
+.tab:hover{color:var(--ink2)}
+.tab.on{color:var(--ink);border-bottom-color:var(--navy);background:#fff;border:1px solid var(--line);border-bottom:2px solid var(--navy);border-radius:9px 9px 0 0}
+.tabpane{display:none}.tabpane.on{display:block}
+
+/* ---------- Cards / charts ---------- */
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g23{grid-template-columns:2fr 1fr}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--sh);min-width:0}
+.card h3{margin:0;font-size:15px;font-weight:700}
+.card .ch{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.card .ch .acts{margin-left:auto;display:flex;gap:6px}
+.card p.note{color:var(--mut);font-size:12.5px;margin:2px 0 14px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:12.5px;color:var(--ink2);font-weight:600}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:6px;vertical-align:-1px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.empty{padding:34px 16px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:10px;font-size:13.5px}
+.empty b{display:block;color:var(--ink2);margin-bottom:4px}
+
+/* ---------- Table ---------- */
+.tw{overflow:auto;border:1px solid var(--line);border-radius:var(--r);background:#fff;box-shadow:var(--sh)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{background:#fafafc;text-align:left;padding:12px 14px;font-weight:700;color:var(--ink2);font-size:12px;text-transform:uppercase;letter-spacing:.045em;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;z-index:2}
+td{padding:12px 14px;border-bottom:1px solid var(--line2);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#fbfbfd}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+th.n{text-align:right}
+.tt{font-weight:600}
+.tsub{color:var(--mut);font-size:12px}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:11.5px;font-weight:700;background:var(--line2);color:var(--ink2);white-space:nowrap}
+.tag.ok{background:var(--teal-s);color:var(--teal)}
+.tag.wait{background:var(--amber-s);color:var(--amber)}
+.tag.run{background:#e8f1fa;color:var(--sky)}
+.tag.off{background:#fdeef1;color:var(--rose)}
+.tag.nv{background:var(--navy-s);color:var(--navy)}
+.tag.vi{background:#efedfb;color:var(--violet)}
+.bar{height:7px;border-radius:6px;background:var(--line2);overflow:hidden;min-width:74px}
+.bar i{display:block;height:100%;border-radius:6px;background:var(--teal)}
+.av{width:30px;height:30px;border-radius:50%;background:var(--navy-s);color:var(--navy);display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:11.5px;flex:0 0 30px}
+.who{display:flex;align-items:center;gap:10px}
+
+/* ---------- Forms ---------- */
+.form{display:grid;gap:14px;grid-template-columns:repeat(2,1fr)}
+.form .full{grid-column:1/-1}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld label{font-size:12.5px;font-weight:700;color:var(--ink2)}
+.fld input,.fld select,.fld textarea{padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;width:100%}
+.fld input:focus,.fld select:focus,.fld textarea:focus{outline:none;border-color:#c3c8db;box-shadow:0 0 0 3px rgba(36,46,88,.07)}
+.fld textarea{resize:vertical;min-height:82px}
+.fld .hint{font-size:11.5px;color:var(--mut)}
+.err{border-color:var(--rose)!important}
+
+/* ---------- Modal ---------- */
+.ov{position:fixed;inset:0;background:rgba(20,22,38,.45);z-index:100;display:none;align-items:flex-start;justify-content:center;padding:36px 16px;overflow:auto}
+.ov.on{display:flex}
+.mod{background:#fff;border-radius:16px;width:100%;max-width:760px;box-shadow:0 24px 60px rgba(16,18,34,.25);animation:pop .16s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}}
+.mod header{display:flex;align-items:center;gap:12px;padding:20px 22px;border-bottom:1px solid var(--line)}
+.mod header h2{margin:0;font-size:18px}
+.mod header .x{margin-left:auto;width:34px;height:34px;border-radius:9px;border:none;background:var(--line2);font-size:17px;line-height:1}
+.mod .body{padding:22px}
+.mod footer{display:flex;gap:10px;justify-content:flex-end;padding:16px 22px;border-top:1px solid var(--line);background:#fbfbfd;border-radius:0 0 16px 16px}
+
+/* ---------- Toast ---------- */
+.toasts{position:fixed;right:18px;bottom:18px;z-index:200;display:flex;flex-direction:column;gap:9px}
+.toast{background:var(--ink);color:#fff;padding:12px 16px;border-radius:11px;font-size:13.5px;font-weight:600;box-shadow:0 10px 26px rgba(16,18,34,.28);animation:sl .2s ease-out;max-width:340px}
+.toast.ok{background:#1f6b5b}.toast.no{background:#a83f57}
+@keyframes sl{from{opacity:0;transform:translateX(16px)}}
+
+/* ---------- Stars ---------- */
+.stars{display:flex;gap:3px}
+.stars button{border:none;background:transparent;padding:2px;line-height:0}
+.stars svg{width:26px;height:26px}
+.stars .s{fill:var(--line);transition:fill .12s}
+.stars button.on .s{fill:var(--amber)}
+.starsm{display:inline-flex;gap:1px;vertical-align:-2px}
+.starsm svg{width:13px;height:13px}
+
+/* ---------- Misc ---------- */
+.strip{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.mini{background:#fff;border:1px solid var(--line);border-radius:11px;padding:13px 16px;flex:1;min-width:150px;box-shadow:var(--sh)}
+.mini .l{font-size:12px;color:var(--mut);font-weight:600}
+.mini .v{font-size:21px;font-weight:700;margin-top:2px;letter-spacing:-.01em}
+.split{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;align-items:start}
+.rowline{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line2)}
+.rowline:last-child{border-bottom:none}
+.rowline .rk{width:24px;height:24px;border-radius:7px;background:var(--navy-s);color:var(--navy);font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;flex:0 0 24px}
+.cmt{border:1px solid var(--line);border-radius:11px;padding:13px;margin-bottom:10px;background:#fcfcfd}
+.cmt .m{margin:7px 0 0;color:var(--ink2);font-size:13.5px}
+.dz{border:2px dashed var(--line);border-radius:12px;padding:26px;text-align:center;background:#fbfbfd}
+.dz.hot{border-color:var(--amber);background:var(--amber-s)}
+.dz b{display:block;margin-bottom:4px}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:#fff;border-radius:20px;padding:5px 12px;font-size:12.5px;font-weight:600;color:var(--ink2)}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.hr{height:1px;background:var(--line);margin:18px 0}
+.side .hr{background:rgba(255,255,255,.12)}
+.kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;background:var(--line2);padding:2px 6px;border-radius:5px}
+
+@media(max-width:1180px){.kpis{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:1fr 1fr}}
+@media(max-width:900px){
+  .side{position:fixed;z-index:70;box-shadow:0 12px 40px rgba(16,18,34,.2)}
+  .shell.collapsed .side{display:none}
+  .main{padding:18px 14px 60px}
+  .kpis,.g2,.g3,.g23,.split,.form{grid-template-columns:1fr}
+  h1{font-size:25px}
+  .search{max-width:none}
+  .top-right .rolepick span{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{.topbar,.side,.tabs,.filters,.acts,.btn{display:none!important}.main{padding:0}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <button class="burger" id="burger" aria-label="Thu gọn menu"><span></span></button>
+  <div class="search">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input id="gsearch" placeholder="Tìm khoá học, nhân viên, giảng viên..." autocomplete="off">
+  </div>
+  <div class="top-right">
+    <div class="rolepick"><span>HR / L&amp;D Admin</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg>
+    </div>
+    <button class="bell" aria-label="Thông báo">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
+      <i class="dot"></i>
+    </button>
+  </div>
+</header>
+
+<div class="shell" id="shell">
+<aside class="side">
+  <div class="brand">
+    <div class="lg"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3L2 8.5 12 14l10-5.5z"/><path d="M6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg></div>
+    <div><b>Ascend</b><span>Learning &amp; Development</span></div>
+  </div>
+  <div class="grp">Điều hành</div>
+  <button class="nav on" data-page="dash">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+    Tổng quan
+  </button>
+  <button class="nav" data-page="courses">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 5.5A2.5 2.5 0 016.5 3H12v18H6.5A2.5 2.5 0 014 18.5z"/><path d="M20 5.5A2.5 2.5 0 0017.5 3H12v18h5.5a2.5 2.5 0 002.5-2.5z"/></svg>
+    Khoá đào tạo <span class="pill" id="pillCourses">0</span>
+  </button>
+  <button class="nav" data-page="enroll">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 20v-1.5a4 4 0 00-4-4H6a4 4 0 00-4 4V20"/><circle cx="8" cy="7" r="3.4"/><path d="M18 8v6M21 11h-6"/></svg>
+    Đăng ký học <span class="pill" id="pillPend">0</span>
+  </button>
+  <div class="grp">Vận hành lớp</div>
+  <button class="nav" data-page="online">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+    Lớp Online
+  </button>
+  <button class="nav" data-page="offline">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 4L2.5 8.5 12 13l9.5-4.5z"/><path d="M6 10.6V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-5.4"/></svg>
+    Lớp Offline &amp; kết quả
+  </button>
+  <button class="nav" data-page="feedback">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 11.5a8 8 0 01-11.6 7.1L3 20.5l1.9-6.2A8 8 0 1121 11.5z"/></svg>
+    Đánh giá khoá học
+  </button>
+  <div class="grp">Phân tích</div>
+  <button class="nav" data-page="report">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 20h18"/><rect x="5" y="11" width="3.4" height="7" rx="1"/><rect x="10.3" y="6" width="3.4" height="12" rx="1"/><rect x="15.6" y="9" width="3.4" height="9" rx="1"/></svg>
+    Báo cáo &amp; Phân tích
+  </button>
+  <button class="nav" data-page="people">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M16 20v-1.6a3.6 3.6 0 00-3.6-3.6H6.6A3.6 3.6 0 003 18.4V20"/><circle cx="9.5" cy="7.5" r="3.5"/><path d="M21 20v-1.6a3.6 3.6 0 00-2.7-3.5M15.5 4.2a3.5 3.5 0 010 6.6"/></svg>
+    Nhân sự
+  </button>
+  <div class="hr" style="margin:16px 6px"></div>
+  <button class="nav" id="btnExport">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>
+    Xuất dữ liệu (JSON)
+  </button>
+  <button class="nav" id="btnReset">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 12a9 9 0 109-9 9 9 0 00-6.4 2.7L3 8"/><path d="M3 3v5h5"/></svg>
+    Khôi phục dữ liệu mẫu
+  </button>
+</aside>
+
+<main class="main">
+
+<!-- ============ DASHBOARD ============ -->
+<section class="page on" id="p-dash">
+  <div class="head-row">
+    <div>
+      <div class="eyebrow">HR / L&amp;D</div>
+      <h1>Tổng quan đào tạo</h1>
+      <p class="sub" id="dashRange">Đang hiển thị 01 Thg 7 – 30 Thg 9, 2026</p>
+    </div>
+    <div class="acts">
+      <button class="btn" id="btnPrint">In báo cáo</button>
+      <button class="btn amber" data-open="course">+ Thêm khoá đào tạo</button>
+    </div>
+  </div>
+
+  <div class="filters">
+    <label class="fl">Kỳ báo cáo
+      <select class="f" id="fPeriod">
+        <option value="q3">Quý này (T7–T9/2026)</option>
+        <option value="q2">Quý trước (T4–T6/2026)</option>
+        <option value="h1">6 tháng đầu 2026</option>
+        <option value="all">Cả năm 2026</option>
+      </select>
+    </label>
+    <div class="divider"></div>
+    <label class="fl">Phòng ban <select class="f" id="fDept"></select></label>
+    <label class="fl">Danh mục <select class="f" id="fCat"></select></label>
+    <label class="fl">Trạng thái <select class="f" id="fStatus"></select></label>
+    <label class="fl">Giảng viên <select class="f" id="fTrainer"></select></label>
+    <button class="btn gh" id="fClear" style="align-self:flex-end">Xoá bộ lọc</button>
+  </div>
+
+  <div class="kpis" id="kpiTop"></div>
+  <div class="kpis" id="kpiMid"></div>
+  <div class="kpis" id="kpiGauge"></div>
+
+  <div class="tabs">
+    <button class="tab on" data-tab="t1">Tổng quan &amp; Tham gia</button>
+    <button class="tab" data-tab="t2">Học tập của nhân viên</button>
+    <button class="tab" data-tab="t3">Hiệu quả &amp; Khoá nổi bật</button>
+  </div>
+
+  <div class="tabpane on" id="t1">
+    <div class="grid g23" style="margin-bottom:14px">
+      <div class="card">
+        <div class="ch"><h3>Giờ đào tạo &amp; lượt hoàn thành theo tháng</h3></div>
+        <p class="note">Tự động tổng hợp từ dữ liệu điểm danh lớp Offline và tiến độ lớp Online.</p>
+        <div class="chart" id="chMonthly"></div>
+      </div>
+      <div class="card">
+        <div class="ch"><h3>Cơ cấu hình thức học</h3></div>
+        <p class="note">Tỷ trọng lượt đăng ký.</p>
+        <div class="chart" id="chMode"></div>
+      </div>
+    </div>
+    <div class="grid g2">
+      <div class="card">
+        <div class="ch"><h3>Tham gia theo phòng ban</h3></div>
+        <p class="note">Số lượt theo trạng thái học.</p>
+        <div class="chart" id="chDept"></div>
+      </div>
+      <div class="card">
+        <div class="ch"><h3>Giờ đào tạo theo danh mục</h3></div>
+        <p class="note">Tổng giờ đã hoàn thành.</p>
+        <div class="chart" id="chCat"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabpane" id="t2">
+    <div class="grid g2" style="margin-bottom:14px">
+      <div class="card">
+        <div class="ch"><h3>Phân bố giờ học / nhân viên</h3></div>
+        <p class="note">Mục tiêu tối thiểu 16 giờ/người/năm.</p>
+        <div class="chart" id="chHoursDist"></div>
+      </div>
+      <div class="card">
+        <div class="ch"><h3>Tỷ lệ phủ đào tạo theo phòng ban</h3></div>
+        <p class="note">% nhân viên đã tham gia ít nhất 1 khoá.</p>
+        <div class="chart" id="chCoverage"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><h3>Nhân viên tích cực nhất</h3>
+        <div class="acts"><button class="btn sm" data-go="people">Xem tất cả</button></div>
+      </div>
+      <div class="tw" style="border:none;box-shadow:none;margin-top:8px"><table id="tblTopEmp"></table></div>
+    </div>
+  </div>
+
+  <div class="tabpane" id="t3">
+    <div class="grid g2" style="margin-bottom:14px">
+      <div class="card">
+        <div class="ch"><h3>Khoá học được đánh giá cao nhất</h3></div>
+        <p class="note">Điểm trung bình trên thang 5, tối thiểu 3 phản hồi.</p>
+        <div class="chart" id="chTopRated"></div>
+      </div>
+      <div class="card">
+        <div class="ch"><h3>Điểm theo 5 tiêu chí đánh giá</h3></div>
+        <p class="note">Tổng hợp tự động từ phiếu khảo sát sau khoá học.</p>
+        <div class="chart" id="chRadar"></div>
+      </div>
+    </div>
+    <div class="grid g2">
+      <div class="card">
+        <div class="ch"><h3>Hiệu quả giảng viên</h3></div>
+        <div class="tw" style="border:none;box-shadow:none;margin-top:10px"><table id="tblTrainer"></table></div>
+      </div>
+      <div class="card">
+        <div class="ch"><h3>Chi phí &amp; hiệu quả đầu tư</h3></div>
+        <p class="note">Chi phí trên mỗi giờ học hoàn thành.</p>
+        <div class="chart" id="chCost"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ COURSES ============ -->
+<section class="page" id="p-courses">
+  <div class="head-row">
+    <div>
+      <div class="eyebrow">Danh mục</div>
+      <h1>Khoá đào tạo</h1>
+      <p class="sub">Tạo khoá, mở cổng đăng ký và theo dõi tình trạng lớp.</p>
+    </div>
+    <div class="acts">
+      <button class="btn" data-open="import">Nhập từ file CSV</button>
+      <button class="btn amber" data-open="course">+ Thêm khoá đào tạo</button>
+    </div>
+  </div>
+  <div class="strip" id="courseStrip"></div>
+  <div class="filters">
+    <input class="f" id="cSearch" placeholder="Tìm theo tên hoặc mã khoá..." style="min-width:260px">
+    <select class="f" id="cCat"></select>
+    <select class="f" id="cMode"><option value="">Tất cả hình thức</option><option>Online</option><option>Offline</option><option>Kết hợp</option></select>
+    <select class="f" id="cStatus"></select>
+  </div>
+  <div class="tw"><table id="tblCourses"></table></div>
+</section>
+
+<!-- ============ ENROLL ============ -->
+<section class="page" id="p-enroll">
+  <div class="head-row">
+    <div>
+      <div class="eyebrow">Cổng nhân viên</div>
+      <h1>Đăng ký học</h1>
+      <p class="sub">Nhân viên chọn khoá đang mở, HR duyệt và hệ thống tự trừ chỗ còn trống.</p>
+    </div>
+  </div>
+  <div class="split">
+    <div class="card">
+      <div class="ch"><h3>Khoá đang mở đăng ký</h3></div>
+      <p class="note">Chọn nhân viên rồi bấm Đăng ký ở khoá tương ứng.</p>
+      <div class="fld" style="max-width:340px;margin-bottom:14px">
+        <label for="enEmp">Nhân viên đăng ký</label>
+        <select id="enEmp"></select>
+      </div>
+      <div class="tw" style="border:none;box-shadow:none"><table id="tblOpen"></table></div>
+    </div>
+    <div class="card">
+      <div class="ch"><h3>Chờ duyệt</h3><div class="acts"><button class="btn sm" id="btnApproveAll">Duyệt tất cả</button></div></div>
+      <p class="note">Yêu cầu mới sẽ hiện ở đây.</p>
+      <div id="pendList"></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <div class="ch"><h3>Lịch sử đăng ký của nhân viên đang chọn</h3></div>
+    <div class="tw" style="border:none;box-shadow:none;margin-top:8px"><table id="tblMyEnroll"></table></div>
+  </div>
+</section>
+
+<!-- ============ ONLINE ============ -->
+<section class="page" id="p-online">
+  <div class="head-row">
+    <div>
+      <div class="eyebrow">Kiểm soát học trực tuyến</div>
+      <h1>Lớp Online</h1>
+      <p class="sub">Theo dõi tiến độ từng học viên, nhắc học và ghi nhận hoàn thành.</p>
+    </div>
+    <div class="acts">
+      <button class="btn" id="btnRemind">Gửi nhắc học viên chậm</button>
+      <button class="btn pri" id="btnSyncLms">Đồng bộ tiến độ</button>
+    </div>
+  </div>
+  <div class="strip" id="onlineStrip"></div>
+  <div class="grid g2" style="margin-bottom:14px">
+    <div class="card">
+      <div class="ch"><h3>Tiến độ trung bình theo khoá</h3></div>
+      <div class="chart" id="chOnlineProg"></div>
+    </div>
+    <div class="card">
+      <div class="ch"><h3>Phân bố tiến độ học viên</h3></div>
+      <p class="note">Số học viên theo khoảng tiến độ.</p>
+      <div class="chart" id="chProgDist"></div>
+    </div>
+  </div>
+  <div class="filters">
+    <select class="f" id="oCourse"></select>
+    <select class="f" id="oState"><option value="">Tất cả tiến độ</option><option value="risk">Chậm tiến độ (&lt;40%)</option><option value="mid">Đang học (40–99%)</option><option value="done">Đã hoàn thành</option></select>
+    <input class="f" id="oSearch" placeholder="Tìm học viên..." style="min-width:220px">
+  </div>
+  <div class="tw"><table id="tblOnline"></table></div>
+</section>
+
+<!-- ============ OFFLINE ============ -->
+<section class="page" id="p-offline">
+  <div class="head-row">
+    <div>
+      <div class="eyebrow">Sau đào tạo</div>
+      <h1>Lớp Offline &amp; nhập kết quả</h1>
+      <p class="sub">Học xong thì tải dữ liệu điểm danh lên, biểu đồ báo cáo tự cập nhật ngay.</p>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:14px">
+    <div class="ch"><h3>Bước 1 — Chọn lớp cần nhập kết quả</h3></div>
+    <div class="filters" style="margin:10px 0 0;border:none;padding:0;box-shadow:none">
+      <select class="f" id="ofCourse" style="min-width:340px"></select>
+      <button class="btn" id="ofFillAll">Đánh dấu tất cả có mặt</button>
+      <button class="btn" id="ofTemplate">Tải file mẫu CSV</button>
+      <button class="btn pri" id="ofSave">Lưu kết quả &amp; cập nhật báo cáo</button>
+    </div>
+  </div>
+  <div class="split">
+    <div class="card">
+      <div class="ch"><h3>Bước 2 — Bảng điểm danh &amp; kết quả</h3></div>
+      <p class="note">Sửa trực tiếp trong bảng. Điểm từ 0–100, đạt khi ≥ 60 và có mặt.</p>
+      <div class="tw" style="border:none;box-shadow:none"><table id="tblOffline"></table></div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="ch"><h3>Nhập nhanh bằng CSV</h3></div>
+        <p class="note">Dán nội dung từ Excel theo thứ tự: <span class="kbd">Mã NV, Có mặt (1/0), Điểm, Số giờ</span></p>
+        <div class="dz" id="ofDrop">
+          <b>Kéo thả file CSV vào đây</b>
+          <span class="tsub">hoặc bấm để chọn file từ máy</span>
+          <input type="file" id="ofFile" accept=".csv,.txt" hidden>
+        </div>
+        <div class="fld" style="margin-top:12px">
+          <label for="ofPaste">Hoặc dán dữ liệu</label>
+          <textarea id="ofPaste" placeholder="NV018, 1, 82, 16&#10;NV031, 1, 75, 16&#10;NV044, 0, 0, 0"></textarea>
+        </div>
+        <button class="btn amber" id="ofApply" style="margin-top:10px">Áp dụng vào bảng</button>
+      </div>
+      <div class="card">
+        <div class="ch"><h3>Kết quả lớp này</h3></div>
+        <div class="chart" id="chOfflineScore"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FEEDBACK ============ -->
+<section class="page" id="p-feedback">
+  <div class="head-row">
+    <div>
+      <div class="eyebrow">Khảo sát</div>
+      <h1>Đánh giá khoá học</h1>
+      <p class="sub">Nhân viên chấm điểm sau khoá, hệ thống tự tổng hợp và vẽ biểu đồ phân tích.</p>
+    </div>
+    <div class="acts"><button class="btn amber" data-open="fb">+ Gửi phiếu đánh giá</button></div>
+  </div>
+  <div class="strip" id="fbStrip"></div>
+  <div class="grid g2" style="margin-bottom:14px">
+    <div class="card">
+      <div class="ch"><h3>Phân bố điểm đánh giá</h3></div>
+      <p class="note">Số phiếu theo mức sao.</p>
+      <div class="chart" id="chFbDist"></div>
+    </div>
+    <div class="card">
+      <div class="ch"><h3>Xu hướng hài lòng theo tháng</h3></div>
+      <p class="note">Điểm trung bình và số phiếu thu về.</p>
+      <div class="chart" id="chFbTrend"></div>
+    </div>
+  </div>
+  <div class="grid g2" style="margin-bottom:14px">
+    <div class="card">
+      <div class="ch"><h3>So sánh điểm theo tiêu chí &amp; danh mục</h3></div>
+      <div class="chart" id="chFbCat"></div>
+    </div>
+    <div class="card">
+      <div class="ch"><h3>Chủ đề nổi bật trong góp ý</h3></div>
+      <p class="note">Từ khoá lặp lại nhiều nhất trong nhận xét.</p>
+      <div id="fbThemes"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ch"><h3>Góp ý gần đây</h3>
+      <div class="acts">
+        <select class="f" id="fbFilterCourse" style="min-width:220px"></select>
+      </div>
+    </div>
+    <div id="fbList" style="margin-top:12px"></div>
+  </div>
+</section>
+
+<!-- ============ REPORT ============ -->
+<section class="page" id="p-report">
+  <div class="head-row">
+    <div>
+      <div class="eyebrow">Phân tích</div>
+      <h1>Báo cáo &amp; Phân tích</h1>
+      <p class="sub">Bảng tổng hợp đa chiều, xuất file cho ban lãnh đạo.</p>
+    </div>
+    <div class="acts">
+      <button class="btn" id="btnCsvCourse">Xuất CSV khoá học</button>
+      <button class="btn" id="btnCsvEnroll">Xuất CSV lượt học</button>
+      <button class="btn pri" id="btnPrint2">In / lưu PDF</button>
+    </div>
+  </div>
+  <div class="grid g2" style="margin-bottom:14px">
+    <div class="card">
+      <div class="ch"><h3>Giờ đào tạo &amp; chi phí theo phòng ban</h3></div>
+      <div class="chart" id="chRepDept"></div>
+    </div>
+    <div class="card">
+      <div class="ch"><h3>Tỷ lệ hoàn thành theo danh mục</h3></div>
+      <div class="chart" id="chRepCat"></div>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:14px">
+    <div class="ch"><h3>Bảng tổng hợp theo phòng ban</h3></div>
+    <div class="tw" style="border:none;box-shadow:none;margin-top:10px"><table id="tblRepDept"></table></div>
+  </div>
+  <div class="card">
+    <div class="ch"><h3>Chi tiết từng khoá học</h3></div>
+    <div class="tw" style="border:none;box-shadow:none;margin-top:10px"><table id="tblRepCourse"></table></div>
+  </div>
+</section>
+
+<!-- ============ PEOPLE ============ -->
+<section class="page" id="p-people">
+  <div class="head-row">
+    <div>
+      <div class="eyebrow">Nhân sự</div>
+      <h1>Hồ sơ học tập nhân viên</h1>
+      <p class="sub">Giờ học tích luỹ, khoá đã hoàn thành và khoá đang học của từng người.</p>
+    </div>
+  </div>
+  <div class="filters">
+    <input class="f" id="pSearch" placeholder="Tìm theo tên hoặc mã nhân viên..." style="min-width:280px">
+    <select class="f" id="pDept"></select>
+    <select class="f" id="pSort"><option value="hours">Sắp xếp: Giờ học nhiều nhất</option><option value="done">Khoá hoàn thành nhiều nhất</option><option value="none">Chưa được đào tạo</option><option value="name">Tên A → Z</option></select>
+  </div>
+  <div class="tw"><table id="tblPeople"></table></div>
+</section>
+
+</main>
+</div>
+
+<!-- ============ MODALS ============ -->
+<div class="ov" id="ovCourse"><div class="mod">
+  <header><h2>Thêm khoá đào tạo</h2><button class="x" data-close>&times;</button></header>
+  <div class="body">
+    <div class="form">
+      <div class="fld"><label for="mcName">Tên khoá học *</label><input id="mcName" placeholder="VD: Kỹ năng thuyết trình nâng cao"></div>
+      <div class="fld"><label for="mcCat">Danh mục *</label><select id="mcCat"></select></div>
+      <div class="fld"><label for="mcMode">Hình thức *</label><select id="mcMode"><option>Online</option><option>Offline</option><option>Kết hợp</option></select></div>
+      <div class="fld"><label for="mcTrainer">Giảng viên *</label><select id="mcTrainer"></select></div>
+      <div class="fld"><label for="mcStart">Ngày bắt đầu *</label><input type="date" id="mcStart"></div>
+      <div class="fld"><label for="mcEnd">Ngày kết thúc</label><input type="date" id="mcEnd"></div>
+      <div class="fld"><label for="mcHours">Thời lượng (giờ) *</label><input type="number" id="mcHours" min="1" value="8"></div>
+      <div class="fld"><label for="mcSeats">Số chỗ tối đa *</label><input type="number" id="mcSeats" min="1" value="25"></div>
+      <div class="fld"><label for="mcCost">Chi phí / học viên (VNĐ)</label><input type="number" id="mcCost" min="0" step="100000" value="1500000"></div>
+      <div class="fld"><label for="mcDept">Đối tượng</label><select id="mcDept"></select></div>
+      <div class="fld full"><label for="mcDesc">Mô tả &amp; mục tiêu học tập</label><textarea id="mcDesc" placeholder="Sau khoá học, học viên có thể..."></textarea></div>
+      <div class="fld full"><label>Tài liệu khoá học</label>
+        <div class="dz" id="mcDrop"><b>Kéo thả tài liệu (PDF, PPTX, MP4)</b><span class="tsub">hoặc bấm để chọn file</span><input type="file" id="mcFile" multiple hidden></div>
+        <div class="chips" id="mcFiles" style="margin-top:9px"></div>
+      </div>
+    </div>
+  </div>
+  <footer><button class="btn" data-close>Huỷ</button><button class="btn amber" id="mcSave">Lưu &amp; mở đăng ký</button></footer>
+</div></div>
+
+<div class="ov" id="ovFb"><div class="mod" style="max-width:640px">
+  <header><h2>Phiếu đánh giá sau khoá học</h2><button class="x" data-close>&times;</button></header>
+  <div class="body">
+    <div class="form">
+      <div class="fld"><label for="mfEmp">Học viên *</label><select id="mfEmp"></select></div>
+      <div class="fld"><label for="mfCourse">Khoá học *</label><select id="mfCourse"></select></div>
+      <div class="full" id="mfStars"></div>
+      <div class="fld full"><label for="mfNps">Khả năng giới thiệu khoá học cho đồng nghiệp (0–10): <b id="mfNpsV">8</b></label>
+        <input type="range" id="mfNps" min="0" max="10" value="8"></div>
+      <div class="fld full"><label for="mfCmt">Nhận xét / đề xuất cải thiện</label><textarea id="mfCmt" placeholder="Điều bạn thích nhất và điều nên cải thiện..."></textarea></div>
+    </div>
+  </div>
+  <footer><button class="btn" data-close>Huỷ</button><button class="btn amber" id="mfSave">Gửi đánh giá</button></footer>
+</div></div>
+
+<div class="ov" id="ovImport"><div class="mod" style="max-width:640px">
+  <header><h2>Nhập khoá học từ CSV</h2><button class="x" data-close>&times;</button></header>
+  <div class="body">
+    <p class="note" style="margin-top:0;color:var(--ink2)">Mỗi dòng một khoá, thứ tự cột:
+      <span class="kbd">Tên khoá, Danh mục, Hình thức, Giảng viên, Ngày bắt đầu (YYYY-MM-DD), Số giờ, Số chỗ, Chi phí</span></p>
+    <div class="dz" id="imDrop"><b>Kéo thả file CSV vào đây</b><span class="tsub">hoặc bấm để chọn file</span><input type="file" id="imFile" accept=".csv,.txt" hidden></div>
+    <div class="fld" style="margin-top:14px"><label for="imPaste">Hoặc dán dữ liệu</label>
+      <textarea id="imPaste" style="min-height:130px" placeholder="Kỹ năng viết email chuyên nghiệp, Kỹ năng mềm, Online, Trần Minh Quân, 2026-10-05, 6, 40, 800000"></textarea></div>
+  </div>
+  <footer><button class="btn" data-close>Huỷ</button><button class="btn amber" id="imSave">Nhập dữ liệu</button></footer>
+</div></div>
+
+<div class="ov" id="ovCourseView"><div class="mod"><header><h2 id="cvTitle">Chi tiết khoá học</h2><button class="x" data-close>&times;</button></header><div class="body" id="cvBody"></div><footer><button class="btn" data-close>Đóng</button></footer></div></div>
+
+<div class="toasts" id="toasts"></div>
+<script>
+/* =========================================================
+   Ascend LMS — demo một file. Dữ liệu nằm trong bộ nhớ trang,
+   tải lại trang là quay về dữ liệu mẫu ban đầu.
+   ========================================================= */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const TODAY=new Date(2026,7,30);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=n=>Number(n||0).toLocaleString('vi-VN');
+const money=n=>n>=1e9?(n/1e9).toFixed(2).replace(/\.?0+$/,'')+' tỷ':n>=1e6?Math.round(n/1e6)+' tr':nf(n);
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const d2s=d=>`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const parseD=s=>{const p=String(s).trim().split('-');return new Date(+p[0],+p[1]-1,+p[2]||1)};
+const trunc=(s,n)=>s.length>n?s.slice(0,n-1)+'…':s;
+const initials=n=>n.trim().split(/\s+/).slice(-2).map(w=>w[0]).join('').toUpperCase();
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const uid=(p=>()=> (p++).toString(36))(1000);
+
+function toast(msg,kind=''){
+  const t=document.createElement('div');t.className='toast '+kind;t.textContent=msg;
+  $('#toasts').appendChild(t);setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(12px)';t.style.transition='.25s';setTimeout(()=>t.remove(),260)},2800);
+}
+
+/* ---------------- seeded random ---------------- */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let rnd=mulberry32(20260701);
+const ri=(a,b)=>a+Math.floor(rnd()*(b-a+1));
+const pick=a=>a[Math.floor(rnd()*a.length)];
+const chance=p=>rnd()<p;
+
+/* ---------------- master data ---------------- */
+const DEPTS=[
+  {n:'Kinh doanh',h:12},{n:'Marketing',h:7},{n:'Kỹ thuật',h:11},{n:'Vận hành',h:9},
+  {n:'Chăm sóc khách hàng',h:7},{n:'Tài chính – Kế toán',h:5},{n:'Nhân sự',h:5}
+];
+const CATS=['Kỹ năng mềm','Chuyên môn – Kỹ thuật','Tuân thủ & Quy định','Lãnh đạo – Quản lý','Bán hàng & Dịch vụ','An toàn lao động'];
+const TRAINERS=['Trần Minh Quân','Nguyễn Thu Hà','Lê Hoàng Nam','Phạm Ngọc Diệp','Đỗ Anh Tuấn','Vũ Khánh Linh','Bùi Thanh Sơn','Hoàng Gia Bảo'];
+const CRIT=[
+  {k:'content',n:'Nội dung'},{k:'trainer',n:'Giảng viên'},{k:'material',n:'Tài liệu'},
+  {k:'org',n:'Tổ chức'},{k:'apply',n:'Khả năng áp dụng'}
+];
+const ST={pending:'Chờ duyệt',enrolled:'Đã ghi danh',learning:'Đang học',completed:'Hoàn thành',absent:'Không hoàn thành'};
+const STC={pending:'wait',enrolled:'nv',learning:'run',completed:'ok',absent:'off'};
+
+const SUR=['Nguyễn','Trần','Lê','Phạm','Hoàng','Huỳnh','Phan','Vũ','Đặng','Bùi','Đỗ','Hồ','Ngô','Dương','Lý'];
+const MID=['Văn','Thị','Minh','Thu','Quốc','Hải','Ngọc','Thanh','Gia','Khánh','Bảo','Đình'];
+const GIV=['An','Bình','Chi','Dũng','Duy','Giang','Hà','Hạnh','Hiếu','Hoa','Hùng','Huy','Khoa','Lan','Linh','Long','Mai','Nam','Nga','Ngân','Nhung','Phong','Phúc','Quân','Quỳnh','Sơn','Tâm','Thảo','Thắng','Thuỷ','Tiến','Trang','Trung','Tú','Tuấn','Uyên','Vy','Yến','Đạt'];
+const POS={'Kinh doanh':['Nhân viên kinh doanh','Chuyên viên kinh doanh','Trưởng nhóm kinh doanh'],'Marketing':['Chuyên viên Marketing','Chuyên viên Content','Trưởng nhóm Marketing'],'Kỹ thuật':['Kỹ sư phần mềm','Kỹ sư hệ thống','Trưởng nhóm kỹ thuật'],'Vận hành':['Nhân viên vận hành','Điều phối viên','Giám sát vận hành'],'Chăm sóc khách hàng':['Nhân viên CSKH','Chuyên viên CSKH','Trưởng nhóm CSKH'],'Tài chính – Kế toán':['Kế toán viên','Chuyên viên tài chính','Kế toán trưởng'],'Nhân sự':['Chuyên viên nhân sự','Chuyên viên L&D','Trưởng phòng nhân sự']};
+
+const COURSE_SEED=[
+  ['Kỹ năng giao tiếp & thuyết trình hiệu quả','Kỹ năng mềm','Offline',16,28,'2026-07-06','2026-07-08',1800000],
+  ['Excel nâng cao cho phân tích dữ liệu','Chuyên môn – Kỹ thuật','Online',12,45,'2026-07-08','2026-07-24',900000],
+  ['An toàn lao động & PCCC định kỳ','An toàn lao động','Offline',8,40,'2026-07-13','2026-07-14',600000],
+  ['Quản trị thời gian & năng suất cá nhân','Kỹ năng mềm','Online',8,50,'2026-07-15','2026-07-30',700000],
+  ['Tuân thủ & phòng chống rửa tiền (AML)','Tuân thủ & Quy định','Online',6,56,'2026-07-20','2026-08-05',500000],
+  ['Chăm sóc khách hàng xuất sắc','Bán hàng & Dịch vụ','Offline',12,24,'2026-07-27','2026-07-29',1500000],
+  ['Bảo mật thông tin & an toàn dữ liệu','Tuân thủ & Quy định','Online',4,56,'2026-08-03','2026-08-14',450000],
+  ['Đào tạo hội nhập nhân viên mới','Kỹ năng mềm','Offline',16,20,'2026-08-10','2026-08-12',1200000],
+  ['Quy trình ISO 9001 nội bộ','Tuân thủ & Quy định','Online',6,45,'2026-08-12','2026-08-26',400000],
+  ['Kỹ năng bán hàng tư vấn (Consultative Selling)','Bán hàng & Dịch vụ','Kết hợp',24,22,'2026-08-17','2026-09-11',2600000],
+  ['Power BI — từ cơ bản đến báo cáo tự động','Chuyên môn – Kỹ thuật','Kết hợp',20,26,'2026-08-24','2026-09-18',2200000],
+  ['Lãnh đạo đội nhóm cho quản lý cấp trung','Lãnh đạo – Quản lý','Offline',32,18,'2026-09-07','2026-09-25',4800000],
+  ['Tư duy phản biện & giải quyết vấn đề','Kỹ năng mềm','Online',10,40,'2026-09-08','2026-09-25',850000],
+  ['Quản lý dự án theo Agile / Scrum','Chuyên môn – Kỹ thuật','Kết hợp',24,25,'2026-09-09','2026-09-30',2900000],
+  ['Kỹ năng đàm phán & thương lượng','Bán hàng & Dịch vụ','Offline',16,20,'2026-09-14','2026-09-16',2100000],
+  ['Tiếng Anh thương mại — cấp độ B1','Kỹ năng mềm','Online',40,35,'2026-09-15','2026-12-15',3200000],
+  ['Coaching & phản hồi hiệu quả cho quản lý','Lãnh đạo – Quản lý','Offline',16,16,'2026-09-21','2026-09-23',3400000],
+  ['Phân tích tài chính cho người không chuyên','Chuyên môn – Kỹ thuật','Kết hợp',18,24,'2026-09-22','2026-10-09',1900000],
+  ['Sơ cấp cứu tại nơi làm việc','An toàn lao động','Offline',8,30,'2026-09-28','2026-09-29',950000],
+  ['Kỹ năng làm việc nhóm liên phòng ban','Kỹ năng mềm','Offline',8,26,'2026-04-13','2026-04-14',1100000],
+  ['SQL cơ bản cho người làm nghiệp vụ','Chuyên môn – Kỹ thuật','Online',14,30,'2026-04-20','2026-05-08',1300000],
+  ['Văn hoá doanh nghiệp & quy tắc ứng xử','Tuân thủ & Quy định','Online',4,56,'2026-05-05','2026-05-19',350000],
+  ['Kỹ năng chăm sóc khách hàng qua điện thoại','Bán hàng & Dịch vụ','Offline',8,22,'2026-05-18','2026-05-19',1000000],
+  ['Quản trị rủi ro vận hành','Lãnh đạo – Quản lý','Kết hợp',16,20,'2026-06-08','2026-06-25',2400000],
+  ['An toàn hoá chất & xử lý sự cố','An toàn lao động','Offline',8,24,'2026-06-22','2026-06-23',1150000]
+];
+
+const CMT_HI=['Giảng viên rất nhiệt tình, nhiều ví dụ thực tế sát công việc hằng ngày.','Nội dung cô đọng, bài tập thực hành giúp áp dụng được ngay.','Tài liệu đầy đủ, phần hỏi đáp cuối buổi rất hữu ích.','Cách tổ chức lớp chuyên nghiệp, đúng giờ, không khí học tương tác tốt.','Mong công ty mở thêm khoá nâng cao của chủ đề này.'];
+const CMT_MID=['Nội dung ổn nhưng thời lượng hơi ngắn so với lượng kiến thức.','Phần lý thuyết dài, nên tăng thêm bài tập tình huống.','Tài liệu tốt, tuy nhiên cần gửi trước buổi học để chuẩn bị.','Giảng viên tốt nhưng lớp hơi đông nên ít thời gian hỏi đáp.','Học online tiện nhưng thiếu tương tác, nên có buổi offline bổ sung.'];
+const CMT_LO=['Thời lượng quá gấp, chưa kịp thực hành đã kết thúc.','Nội dung còn chung chung, chưa sát với đặc thù phòng ban.','Đường truyền buổi online không ổn định, khó theo dõi.','Hội trường bố trí chưa hợp lý, phía sau khó nhìn màn hình.','Nên có bài kiểm tra và tài liệu ôn tập sau khoá.'];
+
+/* ---------------- build database ---------------- */
+let DB={};
+function seed(){
+  rnd=mulberry32(20260701);
+  const employees=[]; let n=1;
+  DEPTS.forEach(d=>{
+    for(let i=0;i<d.h;i++){
+      const name=`${pick(SUR)} ${pick(MID)} ${pick(GIV)}`;
+      const code='NV'+String(n).padStart(3,'0');
+      employees.push({id:code,code,name,dept:d.n,pos:i===d.h-1?POS[d.n][2]:pick(POS[d.n].slice(0,2)),
+        email:'nv'+String(n).padStart(3,'0')+'@ascend.vn'});
+      n++;
+    }
+  });
+
+  const courses=COURSE_SEED.map((c,i)=>{
+    const start=parseD(c[5]), end=parseD(c[6]);
+    let status='upcoming';
+    if(end<TODAY) status='completed'; else if(start<=TODAY) status='ongoing';
+    return {id:'C'+String(i+1).padStart(3,'0'),code:'KH-'+String(i+1).padStart(3,'0'),
+      name:c[0],cat:c[1],mode:c[2],hours:c[3],seats:c[4],start:c[5],end:c[6],cost:c[7],
+      trainer:TRAINERS[i%TRAINERS.length],dept:'Tất cả phòng ban',status,
+      desc:'Trang bị kiến thức và kỹ năng thực hành về '+c[0].toLowerCase()+', có bài tập tình huống và đánh giá cuối khoá.',
+      files:[],quality:2.9+rnd()*1.9};
+  });
+
+  const enrollments=[],feedback=[];
+  courses.forEach(c=>{
+    const pool=[...employees].sort(()=>rnd()-.5);
+    let size;
+    if(c.status==='completed') size=Math.min(c.seats,ri(7,12));
+    else if(c.status==='ongoing') size=Math.min(c.seats,ri(9,13));
+    else size=Math.min(c.seats,ri(16,30));
+    pool.slice(0,size).forEach(e=>{
+      const en={id:'E'+uid(),emp:e.id,course:c.id,reg:iso(new Date(parseD(c.start).getTime()-ri(5,25)*864e5)),
+        status:'enrolled',progress:0,score:null,hours:0,attended:false,done:null};
+      if(c.status==='completed'){
+        if(chance(.72)){
+          en.status='completed';en.progress=100;en.attended=true;
+          en.score=clamp(Math.round(62+rnd()*36),0,100);en.hours=c.hours;en.done=c.end;
+        }else{en.status='absent';en.progress=chance(.5)?ri(10,55):0;en.attended=false;en.score=en.progress>40?ri(30,58):null;en.hours=Math.round(c.hours*en.progress/100)}
+      }else if(c.status==='ongoing'){
+        en.status='learning';en.progress=ri(10,75);en.hours=Math.round(c.hours*en.progress/100);
+      }else{
+        en.status=chance(.18)?'pending':'enrolled';
+      }
+      enrollments.push(en);
+      if(en.status==='completed'&&chance(.72)){
+        const base=c.quality;
+        const r={};CRIT.forEach(k=>r[k.k]=clamp(Math.round(base+(rnd()-.45)*1.6),1,5));
+        const avg=CRIT.reduce((s,k)=>s+r[k.k],0)/5;
+        feedback.push({id:'F'+uid(),emp:e.id,course:c.id,date:c.end,r,avg:+avg.toFixed(2),
+          nps:clamp(Math.round(avg*2+ (rnd()-.5)*2),0,10),
+          cmt:avg>=4?pick(CMT_HI):avg>=3?pick(CMT_MID):pick(CMT_LO)});
+      }
+    });
+  });
+  DB={employees,courses,enrollments,feedback};
+}
+
+/* =========================================================
+   Thư viện biểu đồ SVG tự vẽ (không dùng thư viện ngoài)
+   ========================================================= */
+const C={navy:'#242e58',amber:'#e0912f',teal:'#2f8f7a',violet:'#6b5bd2',sky:'#3d8fd1',rose:'#cf5f7c',line:'#e7e7ef',mut:'#8b90a4',ink:'#464c63'};
+const PAL=[C.navy,C.amber,C.teal,C.violet,C.sky,C.rose];
+const niceMax=v=>{if(v<=0)return 10;const p=Math.pow(10,Math.floor(Math.log10(v)));const r=v/p;return (r<=1?1:r<=2?2:r<=2.5?2.5:r<=5?5:10)*p};
+
+function svgWrap(w,h,inner){return `<svg viewBox="0 0 ${w} ${h}" role="img" xmlns="http://www.w3.org/2000/svg" style="font-family:inherit">${inner}</svg>`}
+
+function axisY(max,x0,x1,yTop,yBot,fmt=nf,steps=4){
+  let s='';
+  for(let i=0;i<=steps;i++){
+    const v=max/steps*i, y=yBot-(yBot-yTop)*(i/steps);
+    s+=`<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="${C.line}" stroke-width="1"/>`+
+       `<text x="${x0-8}" y="${y+4}" text-anchor="end" font-size="10.5" fill="${C.mut}">${fmt(Math.round(v*100)/100)}</text>`;
+  }
+  return s;
+}
+
+/* Cột đứng: nhóm hoặc chồng, kèm đường xu hướng tuỳ chọn */
+function chartBars(el,{labels,series,stacked=false,line=null,fmt=nf,h=270,rotate=false}){
+  const box=$(el); if(!box) return;
+  if(!labels.length){box.innerHTML='<div class="empty"><b>Chưa có dữ liệu</b>Thêm khoá học hoặc nhập kết quả để xem biểu đồ.</div>';return}
+  const w=580,L=48,R=line?46:14,T=16,B=rotate?58:34;
+  const x0=L,x1=w-R,yT=T,yB=h-B;
+  let max=0;
+  if(stacked) labels.forEach((_,i)=>{max=Math.max(max,series.reduce((s,se)=>s+(se.data[i]||0),0))});
+  else series.forEach(se=>se.data.forEach(v=>max=Math.max(max,v)));
+  max=niceMax(max)||10;
+  const band=(x1-x0)/labels.length, inner=Math.min(band*.68,stacked?42:26*series.length);
+  const bw=stacked?inner:inner/series.length;
+  let s=axisY(max,x0,x1,yT,yB,fmt);
+  labels.forEach((lb,i)=>{
+    const cx=x0+band*i+band/2;
+    if(stacked){
+      let acc=0;
+      series.forEach((se,j)=>{
+        const v=se.data[i]||0; if(!v) return;
+        const hh=(yB-yT)*v/max, y=yB-(yB-yT)*(acc+v)/max;
+        s+=`<rect x="${cx-inner/2}" y="${y}" width="${inner}" height="${Math.max(hh,1)}" fill="${se.color||PAL[j]}" ${j===series.length-1?'rx="3"':''}><title>${esc(lb)} · ${esc(se.name)}: ${fmt(v)}</title></rect>`;
+        acc+=v;
+      });
+    }else{
+      series.forEach((se,j)=>{
+        const v=se.data[i]||0;
+        const hh=(yB-yT)*v/max, x=cx-inner/2+bw*j;
+        s+=`<rect x="${x+1}" y="${yB-hh}" width="${Math.max(bw-2,2)}" height="${Math.max(hh,1)}" rx="3" fill="${se.color||PAL[j]}"><title>${esc(lb)} · ${esc(se.name)}: ${fmt(v)}</title></rect>`;
+      });
+    }
+    s+=rotate
+      ? `<text x="${cx}" y="${yB+12}" font-size="10.5" fill="${C.mut}" text-anchor="end" transform="rotate(-32 ${cx} ${yB+12})">${esc(trunc(lb,18))}</text>`
+      : `<text x="${cx}" y="${yB+17}" font-size="11" fill="${C.mut}" text-anchor="middle">${esc(trunc(lb,12))}</text>`;
+  });
+  if(line){
+    const lmax=niceMax(Math.max(...line.data,1));
+    const pts=line.data.map((v,i)=>[x0+band*i+band/2, yB-(yB-yT)*v/lmax]);
+    s+=`<polyline fill="none" stroke="${line.color||C.rose}" stroke-width="2.4" stroke-linejoin="round" points="${pts.map(p=>p.join(',')).join(' ')}"/>`;
+    pts.forEach((p,i)=>s+=`<circle cx="${p[0]}" cy="${p[1]}" r="3.6" fill="#fff" stroke="${line.color||C.rose}" stroke-width="2.2"><title>${esc(labels[i])} · ${esc(line.name)}: ${nf(line.data[i])}</title></circle>`);
+    for(let i=0;i<=4;i++){const y=yB-(yB-yT)*(i/4);s+=`<text x="${x1+8}" y="${y+4}" font-size="10.5" fill="${line.color||C.rose}">${nf(Math.round(lmax/4*i))}</text>`}
+  }
+  const leg=[...series.map((se,j)=>({n:se.name,c:se.color||PAL[j]})),...(line?[{n:line.name,c:line.color||C.rose}]:[])];
+  box.innerHTML=svgWrap(w,h,s)+`<div class="legend">${leg.map(l=>`<span><i style="background:${l.c}"></i>${esc(l.n)}</span>`).join('')}</div>`;
+}
+
+/* Cột ngang xếp hạng */
+function chartHBars(el,{items,fmt=nf,color=C.navy,max=null,h=null,suffix=''}){
+  const box=$(el); if(!box) return;
+  if(!items.length){box.innerHTML='<div class="empty"><b>Chưa có dữ liệu</b>Cần thêm phản hồi hoặc kết quả học tập.</div>';return}
+  const w=580,L=176,R=54,rowH=30,T=6;
+  const H=h||items.length*rowH+T+6;
+  const mx=max||niceMax(Math.max(...items.map(i=>i.value),1));
+  let s='';
+  items.forEach((it,i)=>{
+    const y=T+i*rowH, bw=(w-L-R)*(it.value/mx);
+    s+=`<text x="${L-10}" y="${y+18}" text-anchor="end" font-size="11.5" fill="${C.ink}" font-weight="600">${esc(trunc(it.label,26))}</text>`;
+    s+=`<rect x="${L}" y="${y+7}" width="${w-L-R}" height="14" rx="7" fill="#f2f2f7"/>`;
+    s+=`<rect x="${L}" y="${y+7}" width="${Math.max(bw,3)}" height="14" rx="7" fill="${it.color||color}"><title>${esc(it.label)}: ${fmt(it.value)}${suffix}</title></rect>`;
+    s+=`<text x="${w-R+8}" y="${y+18}" font-size="11.5" fill="${C.ink}" font-weight="700">${fmt(it.value)}${suffix}</text>`;
+  });
+  box.innerHTML=svgWrap(w,H,s);
+}
+
+/* Đường xu hướng */
+function chartLine(el,{labels,series,fmt=nf,h=250,yMax=null}){
+  const box=$(el); if(!box) return;
+  if(!labels.length){box.innerHTML='<div class="empty"><b>Chưa có dữ liệu</b>Chưa có phản hồi trong kỳ đã chọn.</div>';return}
+  const w=580,L=44,R=14,T=16,B=32,x0=L,x1=w-R,yT=T,yB=h-B;
+  const max=yMax||niceMax(Math.max(1,...series.flatMap(s=>s.data)));
+  let s=axisY(max,x0,x1,yT,yB,fmt);
+  const step=labels.length>1?(x1-x0)/(labels.length-1):0;
+  series.forEach((se,j)=>{
+    const col=se.color||PAL[j];
+    const pts=se.data.map((v,i)=>[x0+step*i, yB-(yB-yT)*(v/max)]);
+    if(se.area) s+=`<polygon fill="${col}" opacity=".08" points="${x0},${yB} ${pts.map(p=>p.join(',')).join(' ')} ${x0+step*(labels.length-1)},${yB}"/>`;
+    s+=`<polyline fill="none" stroke="${col}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="${pts.map(p=>p.join(',')).join(' ')}"/>`;
+    pts.forEach((p,i)=>s+=`<circle cx="${p[0]}" cy="${p[1]}" r="3.8" fill="#fff" stroke="${col}" stroke-width="2.2"><title>${esc(labels[i])} · ${esc(se.name)}: ${fmt(se.data[i])}</title></circle>`);
+  });
+  labels.forEach((lb,i)=>s+=`<text x="${x0+step*i}" y="${yB+18}" font-size="11" fill="${C.mut}" text-anchor="middle">${esc(lb)}</text>`);
+  box.innerHTML=svgWrap(w,h,s)+`<div class="legend">${series.map((se,j)=>`<span><i style="background:${se.color||PAL[j]}"></i>${esc(se.name)}</span>`).join('')}</div>`;
+}
+
+/* Vành khuyên có chú thích */
+function chartDonut(el,{items,center='',sub=''}){
+  const box=$(el); if(!box) return;
+  const total=items.reduce((s,i)=>s+i.value,0);
+  if(!total){box.innerHTML='<div class="empty"><b>Chưa có dữ liệu</b>Chưa có lượt đăng ký nào.</div>';return}
+  const w=580,h=250,cx=150,cy=118,r=86,ir=56;
+  let a=-Math.PI/2,s='';
+  items.forEach((it,i)=>{
+    const ang=it.value/total*Math.PI*2, b=a+ang, large=ang>Math.PI?1:0;
+    const p=(rr,t)=>[cx+rr*Math.cos(t),cy+rr*Math.sin(t)];
+    const[a1,a2]=p(r,a),[b1,b2]=p(r,b),[c1,c2]=p(ir,b),[d1,d2]=p(ir,a);
+    s+=`<path d="M${a1},${a2} A${r},${r} 0 ${large} 1 ${b1},${b2} L${c1},${c2} A${ir},${ir} 0 ${large} 0 ${d1},${d2} Z" fill="${it.color||PAL[i]}" stroke="#fff" stroke-width="2"><title>${esc(it.label)}: ${nf(it.value)} (${pct(it.value,total)}%)</title></path>`;
+    a=b;
+  });
+  s+=`<text x="${cx}" y="${cy+2}" text-anchor="middle" font-size="26" font-weight="700" fill="${C.ink}">${esc(center||nf(total))}</text>`;
+  s+=`<text x="${cx}" y="${cy+22}" text-anchor="middle" font-size="11.5" fill="${C.mut}">${esc(sub)}</text>`;
+  items.forEach((it,i)=>{
+    const y=52+i*30;
+    s+=`<rect x="298" y="${y-9}" width="11" height="11" rx="3" fill="${it.color||PAL[i]}"/>`;
+    s+=`<text x="317" y="${y}" font-size="12.5" fill="${C.ink}" font-weight="600">${esc(trunc(it.label,20))}</text>`;
+    s+=`<text x="560" y="${y}" font-size="12.5" fill="${C.mut}" text-anchor="end">${nf(it.value)} · ${pct(it.value,total)}%</text>`;
+  });
+  box.innerHTML=svgWrap(w,h,s);
+}
+
+/* Vòng tròn KPI nhỏ */
+function gauge(p,color,label){
+  const r=26,c=2*Math.PI*r,off=c*(1-clamp(p,0,100)/100);
+  return `<svg width="62" height="62" viewBox="0 0 62 62"><circle cx="31" cy="31" r="${r}" fill="none" stroke="#ececed" stroke-width="7"/>
+  <circle cx="31" cy="31" r="${r}" fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}" transform="rotate(-90 31 31)"/>
+  <text x="31" y="35" text-anchor="middle" font-size="14" font-weight="700" fill="${C.ink}">${label}</text></svg>`;
+}
+
+/* Biểu đồ radar 5 tiêu chí */
+function chartRadar(el,{axes,series,max=5}){
+  const box=$(el); if(!box) return;
+  if(!series.length||!series.some(s=>s.data.some(v=>v>0))){box.innerHTML='<div class="empty"><b>Chưa có phản hồi</b>Gửi phiếu đánh giá để hệ thống tổng hợp.</div>';return}
+  const w=580,h=300,cx=200,cy=150,R=110,n=axes.length;
+  const pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/n,rr=R*v/max;return[cx+rr*Math.cos(a),cy+rr*Math.sin(a)]};
+  let s='';
+  for(let g=1;g<=5;g++){
+    const p=axes.map((_,i)=>pt(i,max*g/5).join(',')).join(' ');
+    s+=`<polygon points="${p}" fill="${g===5?'#fbfbfd':'none'}" stroke="${C.line}" stroke-width="1"/>`;
+  }
+  axes.forEach((a,i)=>{
+    const[x,y]=pt(i,max);
+    s+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${C.line}"/>`;
+    const lx=cx+(R+26)*Math.cos(-Math.PI/2+i*2*Math.PI/n), ly=cy+(R+22)*Math.sin(-Math.PI/2+i*2*Math.PI/n);
+    s+=`<text x="${lx}" y="${ly+4}" font-size="11.5" font-weight="600" fill="${C.ink}" text-anchor="middle">${esc(a)}</text>`;
+  });
+  series.forEach((se,j)=>{
+    const col=se.color||PAL[j];
+    const p=se.data.map((v,i)=>pt(i,v).join(',')).join(' ');
+    s+=`<polygon points="${p}" fill="${col}" opacity=".16"/><polygon points="${p}" fill="none" stroke="${col}" stroke-width="2.4"/>`;
+    se.data.forEach((v,i)=>{const[x,y]=pt(i,v);s+=`<circle cx="${x}" cy="${y}" r="4" fill="#fff" stroke="${col}" stroke-width="2.2"><title>${esc(axes[i])}: ${v.toFixed(2)}/5</title></circle>`});
+  });
+  series.forEach((se,j)=>{
+    const y=70+j*26;
+    s+=`<rect x="390" y="${y-10}" width="11" height="11" rx="3" fill="${se.color||PAL[j]}"/>`;
+    s+=`<text x="409" y="${y}" font-size="12.5" fill="${C.ink}" font-weight="600">${esc(trunc(se.name,18))}</text>`;
+    const avg=se.data.reduce((a,b)=>a+b,0)/se.data.length;
+    s+=`<text x="566" y="${y}" font-size="12.5" fill="${C.mut}" text-anchor="end">${avg.toFixed(2)}</text>`;
+  });
+  box.innerHTML=svgWrap(w,h,s);
+}
+</script>
+<script>
+/* =========================================================
+   Trạng thái ứng dụng
+   ========================================================= */
+const S={page:'dash',tab:'t1',enrollEmp:null,offCourse:null,offDraft:{},fbStars:{},filters:{}};
+const empMap=()=>Object.fromEntries(DB.employees.map(e=>[e.id,e]));
+const crsMap=()=>Object.fromEntries(DB.courses.map(c=>[c.id,c]));
+let EM={},CM={};
+const refreshMaps=()=>{EM=empMap();CM=crsMap()};
+const emp=id=>EM[id]||{name:'—',dept:'—'};
+const crs=id=>CM[id]||{name:'—'};
+const MONTHS=['T1','T2','T3','T4','T5','T6','T7','T8','T9','T10','T11','T12'];
+
+function periodRange(){
+  const v=$('#fPeriod').value;
+  if(v==='q3')return[new Date(2026,6,1),new Date(2026,8,30),'01 Thg 7 – 30 Thg 9, 2026'];
+  if(v==='q2')return[new Date(2026,3,1),new Date(2026,5,30),'01 Thg 4 – 30 Thg 6, 2026'];
+  if(v==='h1')return[new Date(2026,0,1),new Date(2026,5,30),'01 Thg 1 – 30 Thg 6, 2026'];
+  return[new Date(2026,0,1),new Date(2026,11,31),'01 Thg 1 – 31 Thg 12, 2026'];
+}
+function scope(){
+  const[a,b,label]=periodRange();
+  const fd=$('#fDept').value,fc=$('#fCat').value,fs=$('#fStatus').value,ft=$('#fTrainer').value;
+  let cs=DB.courses.filter(c=>{const d=parseD(c.start);return d>=a&&d<=b});
+  if(fc)cs=cs.filter(c=>c.cat===fc);
+  if(fs)cs=cs.filter(c=>c.status===fs);
+  if(ft)cs=cs.filter(c=>c.trainer===ft);
+  const ids=new Set(cs.map(c=>c.id));
+  let ens=DB.enrollments.filter(e=>ids.has(e.course));
+  let fbs=DB.feedback.filter(f=>ids.has(f.course));
+  if(fd){ens=ens.filter(e=>emp(e.emp).dept===fd);fbs=fbs.filter(f=>emp(f.emp).dept===fd)}
+  const emps=fd?DB.employees.filter(e=>e.dept===fd):DB.employees;
+  return{cs,ens,fbs,emps,label,a,b};
+}
+
+/* =========================================================
+   DASHBOARD
+   ========================================================= */
+function renderDash(){
+  const{cs,ens,fbs,emps,label}=scope();
+  $('#dashRange').textContent='Đang hiển thị '+label;
+
+  const done=ens.filter(e=>e.status==='completed');
+  const learning=ens.filter(e=>e.status==='learning');
+  const trained=new Set([...done,...learning].map(e=>e.emp)).size;
+  const hours=ens.reduce((s,e)=>s+(e.hours||0),0);
+  const upcoming=cs.filter(c=>c.status==='upcoming').length;
+  const finished=cs.filter(c=>c.status==='completed').length;
+  const cRate=pct(done.length,ens.length);
+  const avgSat=fbs.length?fbs.reduce((s,f)=>s+f.avg,0)/fbs.length:0;
+  const fbRate=pct(fbs.length,done.length);
+
+  const ic={
+    people:'<path d="M16 20v-1.6a3.6 3.6 0 00-3.6-3.6H6.6A3.6 3.6 0 003 18.4V20"/><circle cx="9.5" cy="7.5" r="3.5"/><path d="M21 20v-1.6a3.6 3.6 0 00-2.7-3.5"/>',
+    book:'<path d="M4 5.5A2.5 2.5 0 016.5 3H12v18H6.5A2.5 2.5 0 014 18.5z"/><path d="M20 5.5A2.5 2.5 0 0017.5 3H12v18h5.5a2.5 2.5 0 002.5-2.5z"/>',
+    cal:'<rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
+    check:'<circle cx="12" cy="12" r="9"/><path d="M8.5 12.4l2.4 2.4 4.6-5"/>',
+    cap:'<path d="M12 4L2.5 8.5 12 13l9.5-4.5z"/><path d="M6 10.6V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-5.4"/>',
+    clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5.4l3.4 2"/>'
+  };
+  const card=(k,lb,vl,dl,tone='')=>`<div class="kpi ${tone}"><div class="ic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${ic[k]}</svg></div>
+    <div><div class="lb">${lb}</div><div class="vl num">${vl}</div>${dl?`<div class="dl">${dl}</div>`:''}</div></div>`;
+
+  $('#kpiTop').innerHTML=
+    card('people','Tổng nhân viên',nf(emps.length),`${DEPTS.length} phòng ban`)+
+    card('book','Tổng khoá đào tạo',nf(cs.length),`${cs.filter(c=>c.status==='ongoing').length} lớp đang chạy`)+
+    card('cal','Khoá sắp diễn ra',nf(upcoming),'Đang mở đăng ký','a');
+  $('#kpiMid').innerHTML=
+    card('check','Khoá đã hoàn thành',nf(finished),`${nf(done.length)} lượt đạt yêu cầu`,'t')+
+    card('cap','Nhân viên đã đào tạo',nf(trained),`Phủ ${pct(trained,emps.length)}% nhân sự`)+
+    card('clock','Tổng giờ đào tạo',nf(hours),`TB ${emps.length?(hours/emps.length).toFixed(1):0} giờ/người`,'a');
+
+  const g=(gg,lb,vl,dl)=>`<div class="kpi">${gg}<div><div class="lb">${lb}</div><div class="vl num">${vl}</div><div class="dl">${dl}</div></div></div>`;
+  $('#kpiGauge').innerHTML=
+    g(gauge(avgSat/5*100,C.amber,Math.round(avgSat/5*100)+'%'),'Mức hài lòng TB',avgSat?avgSat.toFixed(1)+'/5':'—',`${nf(fbs.length)} phiếu đánh giá`)+
+    g(gauge(cRate,C.teal,cRate+'%'),'Tỷ lệ hoàn thành',cRate+'%',`${nf(done.length)}/${nf(ens.length)} lượt học`)+
+    g(gauge(fbRate,C.navy,fbRate+'%'),'Tỷ lệ phản hồi',fbRate+'%',`${nf(fbs.length)}/${nf(done.length)} phiếu thu về`);
+
+  /* ---- Tab 1 ---- */
+  const mH=Array(12).fill(0),mD=Array(12).fill(0);
+  ens.forEach(e=>{const m=parseD(e.done||crs(e.course).start).getMonth();mH[m]+=e.hours||0;if(e.status==='completed')mD[m]++});
+  const lo=Math.max(0,mH.findIndex(v=>v>0)),hi=11-[...mH].reverse().findIndex(v=>v>0);
+  const rg=mH.some(v=>v)?[lo,hi]:[0,11];
+  const lbM=MONTHS.slice(rg[0],rg[1]+1);
+  chartBars('#chMonthly',{labels:lbM,series:[{name:'Giờ đào tạo',data:mH.slice(rg[0],rg[1]+1),color:C.navy}],
+    line:{name:'Lượt hoàn thành',data:mD.slice(rg[0],rg[1]+1),color:C.amber}});
+
+  const modes=['Online','Offline','Kết hợp'];
+  chartDonut('#chMode',{items:modes.map((m,i)=>({label:m,value:ens.filter(e=>crs(e.course).mode===m).length,color:[C.sky,C.navy,C.violet][i]})),
+    center:nf(ens.length),sub:'lượt đăng ký'});
+
+  const dList=(fd=>fd?[fd]:DEPTS.map(d=>d.n))($('#fDept').value);
+  chartBars('#chDept',{labels:dList.map(d=>d.split(' ')[0]+(d.includes('–')?'':'')),stacked:true,rotate:dList.length>5,
+    series:[
+      {name:'Hoàn thành',color:C.teal,data:dList.map(d=>ens.filter(e=>emp(e.emp).dept===d&&e.status==='completed').length)},
+      {name:'Đang học',color:C.sky,data:dList.map(d=>ens.filter(e=>emp(e.emp).dept===d&&e.status==='learning').length)},
+      {name:'Đã ghi danh',color:C.navy,data:dList.map(d=>ens.filter(e=>emp(e.emp).dept===d&&['enrolled','pending'].includes(e.status)).length)},
+      {name:'Không hoàn thành',color:C.rose,data:dList.map(d=>ens.filter(e=>emp(e.emp).dept===d&&e.status==='absent').length)}
+    ]});
+
+  chartHBars('#chCat',{items:CATS.map((c,i)=>({label:c,value:ens.filter(e=>crs(e.course).cat===c).reduce((s,e)=>s+(e.hours||0),0),color:PAL[i%6]}))
+    .filter(i=>i.value>0).sort((a,b)=>b.value-a.value),suffix:' giờ'});
+
+  /* ---- Tab 2 ---- */
+  const eh={};emps.forEach(e=>eh[e.id]=0);
+  ens.forEach(e=>{if(eh[e.emp]!=null)eh[e.emp]+=e.hours||0});
+  const buckets=[['Chưa học',v=>v===0],['1–8 giờ',v=>v>0&&v<=8],['9–16 giờ',v=>v>8&&v<=16],['17–32 giờ',v=>v>16&&v<=32],['Trên 32 giờ',v=>v>32]];
+  chartBars('#chHoursDist',{labels:buckets.map(b=>b[0]),
+    series:[{name:'Số nhân viên',color:C.navy,data:buckets.map(b=>Object.values(eh).filter(b[1]).length)}]});
+
+  chartHBars('#chCoverage',{items:DEPTS.map((d,i)=>{
+      const list=DB.employees.filter(e=>e.dept===d.n);
+      const cov=list.filter(e=>ens.some(x=>x.emp===e.id&&['completed','learning'].includes(x.status))).length;
+      return{label:d.n,value:pct(cov,list.length),color:PAL[i%6]}
+    }).sort((a,b)=>b.value-a.value),max:100,suffix:'%'});
+
+  const rank=Object.entries(eh).map(([id,h])=>({e:EM[id],h,
+      d:ens.filter(x=>x.emp===id&&x.status==='completed').length,
+      l:ens.filter(x=>x.emp===id&&x.status==='learning').length}))
+    .filter(r=>r.e).sort((a,b)=>b.h-a.h).slice(0,8);
+  $('#tblTopEmp').innerHTML=`<thead><tr><th>Nhân viên</th><th>Phòng ban</th><th class="n">Giờ học</th><th class="n">Hoàn thành</th><th class="n">Đang học</th><th>Tiến tới mục tiêu 16 giờ</th></tr></thead><tbody>`+
+    rank.map(r=>`<tr><td><div class="who"><span class="av">${initials(r.e.name)}</span><div><div class="tt">${esc(r.e.name)}</div><div class="tsub">${esc(r.e.code)}</div></div></div></td>
+    <td>${esc(r.e.dept)}</td><td class="n"><b>${nf(r.h)}</b></td><td class="n">${r.d}</td><td class="n">${r.l}</td>
+    <td><div class="bar"><i style="width:${Math.min(100,r.h/16*100)}%"></i></div></td></tr>`).join('')+'</tbody>';
+
+  /* ---- Tab 3 ---- */
+  const byC={};fbs.forEach(f=>{(byC[f.course]=byC[f.course]||[]).push(f)});
+  chartHBars('#chTopRated',{items:Object.entries(byC).filter(([,v])=>v.length>=3)
+    .map(([id,v])=>({label:crs(id).name,value:+(v.reduce((s,f)=>s+f.avg,0)/v.length).toFixed(2),
+      color:v.length&&(v.reduce((s,f)=>s+f.avg,0)/v.length)>=4?C.teal:C.navy}))
+    .sort((a,b)=>b.value-a.value).slice(0,8),max:5,fmt:v=>v.toFixed(2)});
+
+  const avgCrit=list=>CRIT.map(k=>list.length?+(list.reduce((s,f)=>s+f.r[k.k],0)/list.length).toFixed(2):0);
+  const topCat=CATS.map(c=>({c,l:fbs.filter(f=>crs(f.course).cat===c)})).filter(x=>x.l.length>=3).sort((a,b)=>b.l.length-a.l.length)[0];
+  chartRadar('#chRadar',{axes:CRIT.map(c=>c.n),series:[
+    {name:'Toàn công ty',data:avgCrit(fbs),color:C.navy},
+    ...(topCat?[{name:topCat.c,data:avgCrit(topCat.l),color:C.amber}]:[])]});
+
+  const trows=TRAINERS.map(t=>{
+    const tc=cs.filter(c=>c.trainer===t),ids=new Set(tc.map(c=>c.id));
+    const te=ens.filter(e=>ids.has(e.course)),tf=fbs.filter(f=>ids.has(f.course));
+    return{t,n:tc.length,learners:new Set(te.map(e=>e.emp)).size,
+      rate:pct(te.filter(e=>e.status==='completed').length,te.filter(e=>['completed','absent'].includes(e.status)).length),
+      sat:tf.length?tf.reduce((s,f)=>s+f.avg,0)/tf.length:0,fb:tf.length};
+  }).filter(r=>r.n).sort((a,b)=>b.sat-a.sat);
+  $('#tblTrainer').innerHTML=`<thead><tr><th>Giảng viên</th><th class="n">Lớp</th><th class="n">Học viên</th><th class="n">Tỷ lệ đạt</th><th>Hài lòng</th></tr></thead><tbody>`+
+    (trows.length?trows.map(r=>`<tr><td class="tt">${esc(r.t)}</td><td class="n">${r.n}</td><td class="n">${r.learners}</td>
+      <td class="n">${r.rate}%</td><td>${r.sat?starsMini(r.sat)+` <b class="num">${r.sat.toFixed(1)}</b> <span class="tsub">(${r.fb})</span>`:'<span class="tsub">Chưa có phản hồi</span>'}</td></tr>`).join('')
+      :'<tr><td colspan="5"><div class="empty"><b>Chưa có lớp nào trong kỳ</b>Đổi bộ lọc để xem dữ liệu khác.</div></td></tr>')+'</tbody>';
+
+  chartHBars('#chCost',{items:CATS.map((c,i)=>{
+      const cc=cs.filter(x=>x.cat===c),ids=new Set(cc.map(x=>x.id));
+      const h=ens.filter(e=>ids.has(e.course)).reduce((s,e)=>s+(e.hours||0),0);
+      const cost=ens.filter(e=>ids.has(e.course)&&e.status!=='pending').reduce((s,e)=>s+crs(e.course).cost,0);
+      return{label:c,value:h?Math.round(cost/h):0,color:PAL[i%6]}
+    }).filter(i=>i.value>0).sort((a,b)=>b.value-a.value),fmt:v=>nf(v)+'đ',suffix:'/giờ'});
+}
+function starsMini(v){
+  let s='<span class="starsm">';
+  for(let i=1;i<=5;i++)s+=`<svg viewBox="0 0 24 24"><path fill="${i<=Math.round(v)?C.amber:'#e7e7ef'}" d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4L12 17.4 6.2 20.4l1.1-6.4L2.6 9.4l6.5-.9z"/></svg>`;
+  return s+'</span>';
+}
+
+/* =========================================================
+   KHOÁ ĐÀO TẠO
+   ========================================================= */
+const seatsUsed=id=>DB.enrollments.filter(e=>e.course===id&&e.status!=='absent').length;
+const STATUS_LB={upcoming:'Đang mở đăng ký',ongoing:'Đang diễn ra',completed:'Đã kết thúc'};
+const STATUS_CL={upcoming:'wait',ongoing:'run',completed:'ok'};
+
+function renderCourses(){
+  const q=$('#cSearch').value.trim().toLowerCase(),c1=$('#cCat').value,c2=$('#cMode').value,c3=$('#cStatus').value;
+  let list=DB.courses.filter(c=>
+    (!q||c.name.toLowerCase().includes(q)||c.code.toLowerCase().includes(q))&&
+    (!c1||c.cat===c1)&&(!c2||c.mode===c2)&&(!c3||c.status===c3));
+  list=list.sort((a,b)=>a.start<b.start?1:-1);
+  $('#pillCourses').textContent=DB.courses.length;
+  const st=[['Tổng khoá',DB.courses.length],['Đang mở đăng ký',DB.courses.filter(c=>c.status==='upcoming').length],
+    ['Đang diễn ra',DB.courses.filter(c=>c.status==='ongoing').length],['Đã kết thúc',DB.courses.filter(c=>c.status==='completed').length],
+    ['Tổng chỗ đã đăng ký',DB.enrollments.length]];
+  $('#courseStrip').innerHTML=st.map(s=>`<div class="mini"><div class="l">${s[0]}</div><div class="v num">${nf(s[1])}</div></div>`).join('');
+  $('#tblCourses').innerHTML=`<thead><tr><th>Khoá học</th><th>Danh mục</th><th>Hình thức</th><th class="n">Giờ</th><th>Thời gian</th><th>Giảng viên</th><th>Chỗ đã đăng ký</th><th>Trạng thái</th><th></th></tr></thead><tbody>`+
+    (list.length?list.map(c=>{
+      const u=seatsUsed(c.id);
+      return `<tr><td><div class="tt">${esc(c.name)}</div><div class="tsub">${esc(c.code)} · ${money(c.cost)}/học viên</div></td>
+      <td>${esc(c.cat)}</td><td><span class="tag ${c.mode==='Online'?'run':c.mode==='Offline'?'nv':'vi'}">${c.mode}</span></td>
+      <td class="n">${c.hours}</td><td>${d2s(parseD(c.start))}<div class="tsub">đến ${d2s(parseD(c.end))}</div></td>
+      <td>${esc(c.trainer)}</td>
+      <td><div style="display:flex;align-items:center;gap:8px"><div class="bar" style="width:70px"><i style="width:${Math.min(100,u/c.seats*100)}%;background:${u>=c.seats?C.rose:C.teal}"></i></div><span class="num tsub">${u}/${c.seats}</span></div></td>
+      <td><span class="tag ${STATUS_CL[c.status]}">${STATUS_LB[c.status]}</span></td>
+      <td><button class="btn sm" data-view="${c.id}">Chi tiết</button></td></tr>`}).join('')
+      :`<tr><td colspan="9"><div class="empty"><b>Không tìm thấy khoá học</b>Thử xoá từ khoá tìm kiếm hoặc đổi bộ lọc.</div></td></tr>`)+'</tbody>';
+}
+
+function viewCourse(id){
+  const c=CM[id];if(!c)return;
+  const ens=DB.enrollments.filter(e=>e.course===id);
+  const fbs=DB.feedback.filter(f=>f.course===id);
+  const sat=fbs.length?fbs.reduce((s,f)=>s+f.avg,0)/fbs.length:0;
+  $('#cvTitle').textContent=c.name;
+  $('#cvBody').innerHTML=`
+    <div class="strip">
+      <div class="mini"><div class="l">Mã khoá</div><div class="v" style="font-size:16px">${esc(c.code)}</div></div>
+      <div class="mini"><div class="l">Đăng ký</div><div class="v num">${seatsUsed(id)}/${c.seats}</div></div>
+      <div class="mini"><div class="l">Hoàn thành</div><div class="v num">${ens.filter(e=>e.status==='completed').length}</div></div>
+      <div class="mini"><div class="l">Hài lòng</div><div class="v num">${sat?sat.toFixed(1)+'/5':'—'}</div></div>
+    </div>
+    <p style="color:var(--ink2)">${esc(c.desc)}</p>
+    <div class="hr"></div>
+    <div class="form">
+      <div><div class="l tsub">Danh mục</div><b>${esc(c.cat)}</b></div>
+      <div><div class="l tsub">Hình thức</div><b>${c.mode}</b></div>
+      <div><div class="l tsub">Giảng viên</div><b>${esc(c.trainer)}</b></div>
+      <div><div class="l tsub">Thời lượng</div><b>${c.hours} giờ</b></div>
+      <div><div class="l tsub">Thời gian</div><b>${d2s(parseD(c.start))} – ${d2s(parseD(c.end))}</b></div>
+      <div><div class="l tsub">Chi phí/học viên</div><b>${nf(c.cost)}đ</b></div>
+    </div>
+    ${c.files.length?`<div class="hr"></div><div class="l tsub" style="margin-bottom:7px">Tài liệu</div><div class="chips">${c.files.map(f=>`<span class="chip">${esc(f)}</span>`).join('')}</div>`:''}
+    <div class="hr"></div>
+    <div class="l tsub" style="margin-bottom:8px">Danh sách học viên (${ens.length})</div>
+    <div class="tw" style="max-height:260px"><table><thead><tr><th>Học viên</th><th>Phòng ban</th><th>Tiến độ</th><th class="n">Điểm</th><th>Trạng thái</th></tr></thead><tbody>
+    ${ens.length?ens.map(e=>`<tr><td class="tt">${esc(emp(e.emp).name)}</td><td>${esc(emp(e.emp).dept)}</td>
+      <td><div style="display:flex;align-items:center;gap:8px"><div class="bar"><i style="width:${e.progress}%"></i></div><span class="tsub num">${e.progress}%</span></div></td>
+      <td class="n">${e.score!=null?e.score:'—'}</td><td><span class="tag ${STC[e.status]}">${ST[e.status]}</span></td></tr>`).join('')
+      :'<tr><td colspan="5"><div class="empty"><b>Chưa có học viên</b>Khoá này chưa nhận đăng ký nào.</div></td></tr>'}
+    </tbody></table></div>`;
+  openOv('#ovCourseView');
+}
+
+/* =========================================================
+   ĐĂNG KÝ HỌC
+   ========================================================= */
+function renderEnroll(){
+  const eid=S.enrollEmp||DB.employees[0].id;S.enrollEmp=eid;
+  const sel=$('#enEmp');
+  if(sel.options.length!==DB.employees.length)
+    sel.innerHTML=DB.employees.map(e=>`<option value="${e.id}">${esc(e.name)} — ${esc(e.dept)}</option>`).join('');
+  sel.value=eid;
+
+  const open=DB.courses.filter(c=>c.status==='upcoming');
+  $('#tblOpen').innerHTML=`<thead><tr><th>Khoá học</th><th>Hình thức</th><th>Khai giảng</th><th>Còn trống</th><th></th></tr></thead><tbody>`+
+    (open.length?open.map(c=>{
+      const left=c.seats-seatsUsed(c.id);
+      const mine=DB.enrollments.find(e=>e.course===c.id&&e.emp===eid);
+      return `<tr><td><div class="tt">${esc(c.name)}</div><div class="tsub">${esc(c.cat)} · ${c.hours} giờ · ${esc(c.trainer)}</div></td>
+      <td><span class="tag ${c.mode==='Online'?'run':c.mode==='Offline'?'nv':'vi'}">${c.mode}</span></td>
+      <td>${d2s(parseD(c.start))}</td>
+      <td class="num"><b style="color:${left<=3?'var(--rose)':'var(--teal)'}">${left}</b> <span class="tsub">/ ${c.seats}</span></td>
+      <td>${mine?`<span class="tag ${STC[mine.status]}">${ST[mine.status]}</span>`
+        :left<=0?`<span class="tag off">Hết chỗ</span>`
+        :`<button class="btn sm amber" data-reg="${c.id}">Đăng ký</button>`}</td></tr>`}).join('')
+      :`<tr><td colspan="5"><div class="empty"><b>Chưa có khoá nào mở đăng ký</b>Thêm khoá mới ở mục Khoá đào tạo.</div></td></tr>`)+'</tbody>';
+
+  const pend=DB.enrollments.filter(e=>e.status==='pending');
+  $('#pillPend').textContent=pend.length;
+  $('#pendList').innerHTML=pend.length?pend.slice(0,12).map(e=>`
+    <div class="rowline"><span class="av">${initials(emp(e.emp).name)}</span>
+      <div style="min-width:0;flex:1"><div class="tt">${esc(emp(e.emp).name)}</div><div class="tsub">${esc(trunc(crs(e.course).name,34))}</div></div>
+      <button class="btn sm" data-rej="${e.id}">Từ chối</button>
+      <button class="btn sm pri" data-app="${e.id}">Duyệt</button></div>`).join('')
+    :'<div class="empty"><b>Không có yêu cầu chờ duyệt</b>Mọi đăng ký đã được xử lý.</div>';
+
+  const mine=DB.enrollments.filter(e=>e.emp===eid);
+  $('#tblMyEnroll').innerHTML=`<thead><tr><th>Khoá học</th><th>Ngày đăng ký</th><th>Tiến độ</th><th class="n">Điểm</th><th class="n">Giờ</th><th>Trạng thái</th></tr></thead><tbody>`+
+    (mine.length?mine.map(e=>`<tr><td class="tt">${esc(crs(e.course).name)}</td><td>${d2s(parseD(e.reg))}</td>
+      <td><div style="display:flex;align-items:center;gap:8px"><div class="bar"><i style="width:${e.progress}%"></i></div><span class="tsub num">${e.progress}%</span></div></td>
+      <td class="n">${e.score!=null?e.score:'—'}</td><td class="n">${e.hours||0}</td>
+      <td><span class="tag ${STC[e.status]}">${ST[e.status]}</span></td></tr>`).join('')
+      :`<tr><td colspan="6"><div class="empty"><b>Nhân viên này chưa đăng ký khoá nào</b>Chọn một khoá ở danh sách bên trên để bắt đầu.</div></td></tr>`)+'</tbody>';
+}
+
+/* =========================================================
+   LỚP ONLINE
+   ========================================================= */
+function onlineCourses(){return DB.courses.filter(c=>c.mode!=='Offline'&&c.status!=='upcoming')}
+function renderOnline(){
+  const cs=onlineCourses(),ids=new Set(cs.map(c=>c.id));
+  const ens=DB.enrollments.filter(e=>ids.has(e.course));
+  const sel=$('#oCourse');const keep=sel.value;
+  sel.innerHTML='<option value="">Tất cả khoá online</option>'+cs.map(c=>`<option value="${c.id}">${esc(trunc(c.name,44))}</option>`).join('');
+  sel.value=[...sel.options].some(o=>o.value===keep)?keep:'';
+
+  const risk=ens.filter(e=>e.status==='learning'&&e.progress<40).length;
+  const st=[['Lớp online đang chạy',cs.filter(c=>c.status==='ongoing').length],['Học viên đang học',ens.filter(e=>e.status==='learning').length],
+    ['Tiến độ trung bình',(ens.filter(e=>e.status!=='pending').reduce((s,e)=>s+e.progress,0)/(ens.length||1)).toFixed(0)+'%'],
+    ['Chậm tiến độ',risk],['Đã hoàn thành',ens.filter(e=>e.status==='completed').length]];
+  $('#onlineStrip').innerHTML=st.map(s=>`<div class="mini"><div class="l">${s[0]}</div><div class="v num">${s[1]}</div></div>`).join('');
+
+  chartHBars('#chOnlineProg',{items:cs.map(c=>{
+    const le=DB.enrollments.filter(e=>e.course===c.id&&e.status!=='pending');
+    const p=le.length?Math.round(le.reduce((s,e)=>s+e.progress,0)/le.length):0;
+    return{label:c.name,value:p,color:p>=70?C.teal:p>=40?C.amber:C.rose}
+  }).sort((a,b)=>b.value-a.value),max:100,suffix:'%'});
+
+  const bk=[['0–20%',0,20],['21–40%',21,40],['41–60%',41,60],['61–80%',61,80],['81–99%',81,99],['100%',100,100]];
+  chartBars('#chProgDist',{labels:bk.map(b=>b[0]),series:[{name:'Số học viên',color:C.sky,
+    data:bk.map(b=>ens.filter(e=>e.status!=='pending'&&e.progress>=b[1]&&e.progress<=b[2]).length)}]});
+
+  const fc=sel.value,fs=$('#oState').value,q=$('#oSearch').value.trim().toLowerCase();
+  let rows=ens.filter(e=>(!fc||e.course===fc)&&(!q||emp(e.emp).name.toLowerCase().includes(q)||emp(e.emp).code.toLowerCase().includes(q)));
+  if(fs==='risk')rows=rows.filter(e=>e.status==='learning'&&e.progress<40);
+  if(fs==='mid')rows=rows.filter(e=>e.progress>=40&&e.progress<100);
+  if(fs==='done')rows=rows.filter(e=>e.status==='completed');
+  rows=rows.sort((a,b)=>a.progress-b.progress).slice(0,80);
+
+  $('#tblOnline').innerHTML=`<thead><tr><th>Học viên</th><th>Phòng ban</th><th>Khoá học</th><th style="width:220px">Tiến độ</th><th class="n">Giờ đã học</th><th>Trạng thái</th><th></th></tr></thead><tbody>`+
+    (rows.length?rows.map(e=>`<tr><td><div class="who"><span class="av">${initials(emp(e.emp).name)}</span><div><div class="tt">${esc(emp(e.emp).name)}</div><div class="tsub">${esc(emp(e.emp).code)}</div></div></div></td>
+      <td>${esc(emp(e.emp).dept)}</td><td>${esc(trunc(crs(e.course).name,30))}</td>
+      <td><div style="display:flex;align-items:center;gap:9px"><input type="range" min="0" max="100" value="${e.progress}" data-prog="${e.id}" style="flex:1;accent-color:${e.progress>=70?C.teal:C.amber}">
+        <b class="num" style="width:38px">${e.progress}%</b></div></td>
+      <td class="n">${e.hours||0}</td><td><span class="tag ${STC[e.status]}">${ST[e.status]}</span></td>
+      <td>${e.status==='completed'?'':`<button class="btn sm" data-fin="${e.id}">Ghi nhận hoàn thành</button>`}</td></tr>`).join('')
+      :`<tr><td colspan="7"><div class="empty"><b>Không có học viên phù hợp</b>Đổi bộ lọc hoặc xoá từ khoá tìm kiếm.</div></td></tr>`)+'</tbody>';
+}
+
+/* =========================================================
+   LỚP OFFLINE — NHẬP KẾT QUẢ
+   ========================================================= */
+function offlineCourses(){return DB.courses.filter(c=>c.mode!=='Online')}
+function renderOffline(){
+  const cs=offlineCourses();
+  const sel=$('#ofCourse');
+  if(!S.offCourse||!cs.some(c=>c.id===S.offCourse))S.offCourse=(cs.find(c=>c.status==='completed')||cs[0]||{}).id;
+  sel.innerHTML=cs.map(c=>`<option value="${c.id}">${esc(trunc(c.name,46))} — ${d2s(parseD(c.start))} (${STATUS_LB[c.status]})</option>`).join('');
+  sel.value=S.offCourse;
+  const c=CM[S.offCourse];
+  const ens=DB.enrollments.filter(e=>e.course===S.offCourse);
+  if(!S.offDraft[S.offCourse])
+    S.offDraft[S.offCourse]=Object.fromEntries(ens.map(e=>[e.id,{att:e.attended||e.status==='completed',score:e.score,hours:e.hours||(e.status==='completed'?c.hours:0)}]));
+  const D=S.offDraft[S.offCourse];
+
+  $('#tblOffline').innerHTML=`<thead><tr><th>Học viên</th><th>Phòng ban</th><th style="width:78px">Có mặt</th><th style="width:96px" class="n">Điểm</th><th style="width:96px" class="n">Số giờ</th><th>Kết quả</th></tr></thead><tbody>`+
+    (ens.length?ens.map(e=>{const d=D[e.id]||{};
+      const pass=d.att&&(d.score||0)>=60;
+      return `<tr><td><div class="who"><span class="av">${initials(emp(e.emp).name)}</span><div><div class="tt">${esc(emp(e.emp).name)}</div><div class="tsub">${esc(emp(e.emp).code)}</div></div></div></td>
+      <td>${esc(emp(e.emp).dept)}</td>
+      <td><input type="checkbox" data-att="${e.id}" ${d.att?'checked':''} style="width:18px;height:18px;accent-color:${C.teal}"></td>
+      <td><input type="number" min="0" max="100" data-score="${e.id}" value="${d.score??''}" style="width:76px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;text-align:right"></td>
+      <td><input type="number" min="0" data-hours="${e.id}" value="${d.hours??0}" style="width:76px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;text-align:right"></td>
+      <td><span class="tag ${pass?'ok':d.att?'wait':'off'}">${pass?'Đạt':d.att?'Chưa đạt':'Vắng'}</span></td></tr>`}).join('')
+      :`<tr><td colspan="6"><div class="empty"><b>Lớp này chưa có học viên</b>Mở cổng đăng ký ở mục Đăng ký học.</div></td></tr>`)+'</tbody>';
+
+  const sc=ens.map(e=>(D[e.id]||{}).score).filter(v=>v!=null&&v!=='');
+  const bk=[['<60',0,59],['60–69',60,69],['70–79',70,79],['80–89',80,89],['90–100',90,100]];
+  chartBars('#chOfflineScore',{h:230,labels:bk.map(b=>b[0]),series:[{name:'Số học viên',color:C.navy,
+    data:bk.map(b=>sc.filter(v=>v>=b[1]&&v<=b[2]).length)}],
+    line:null});
+}
+function offSave(){
+  const D=S.offDraft[S.offCourse]||{},c=CM[S.offCourse];let n=0;
+  DB.enrollments.forEach(e=>{
+    if(e.course!==S.offCourse)return;const d=D[e.id];if(!d)return;
+    e.attended=!!d.att;e.score=d.score===''||d.score==null?null:+d.score;e.hours=+d.hours||0;
+    if(d.att&&(e.score||0)>=60){e.status='completed';e.progress=100;e.done=c.end}
+    else if(d.att){e.status='learning';e.progress=Math.max(e.progress,60)}
+    else{e.status='absent';e.progress=e.progress||0}
+    n++;
+  });
+  if(new Date(c.end)<TODAY)c.status='completed';
+  toast(`Đã lưu kết quả cho ${n} học viên — báo cáo đã cập nhật.`,'ok');
+  renderAll();
+}
+function offApplyCSV(text){
+  const D=S.offDraft[S.offCourse]||{};let ok=0,bad=0;
+  text.split(/\r?\n/).forEach(line=>{
+    if(!line.trim())return;
+    const p=line.split(/[,;\t]/).map(s=>s.trim());
+    const e=DB.enrollments.find(x=>x.course===S.offCourse&&(emp(x.emp).code.toLowerCase()===p[0].toLowerCase()||emp(x.emp).name.toLowerCase()===p[0].toLowerCase()));
+    if(!e){bad++;return}
+    D[e.id]={att:['1','x','có','co','true','yes'].includes((p[1]||'').toLowerCase()),score:p[2]!==undefined&&p[2]!==''?+p[2]:null,hours:p[3]!==undefined&&p[3]!==''?+p[3]:0};
+    ok++;
+  });
+  renderOffline();
+  toast(ok?`Đã nạp ${ok} dòng vào bảng${bad?`, bỏ qua ${bad} dòng không khớp mã nhân viên`:''}.`:'Không có dòng nào khớp mã nhân viên của lớp này.',ok?'ok':'no');
+}
+
+/* =========================================================
+   ĐÁNH GIÁ
+   ========================================================= */
+function renderFeedback(){
+  const F=DB.feedback;
+  const avg=F.length?F.reduce((s,f)=>s+f.avg,0)/F.length:0;
+  const nps=F.length?Math.round(F.filter(f=>f.nps>=9).length/F.length*100)-Math.round(F.filter(f=>f.nps<=6).length/F.length*100):0;
+  const doneN=DB.enrollments.filter(e=>e.status==='completed').length;
+  $('#fbStrip').innerHTML=[['Tổng phiếu',nf(F.length)],['Điểm trung bình',avg?avg.toFixed(2)+'/5':'—'],
+    ['Tỷ lệ phản hồi',pct(F.length,doneN)+'%'],['Phiếu 4–5 sao',pct(F.filter(f=>f.avg>=4).length,F.length)+'%'],['Chỉ số NPS',nps]]
+    .map(s=>`<div class="mini"><div class="l">${s[0]}</div><div class="v num">${s[1]}</div></div>`).join('');
+
+  chartBars('#chFbDist',{labels:['1 sao','2 sao','3 sao','4 sao','5 sao'],
+    series:[{name:'Số phiếu',color:C.amber,data:[1,2,3,4,5].map(i=>F.filter(f=>Math.round(f.avg)===i).length)}]});
+
+  const mm={};F.forEach(f=>{const m=parseD(f.date).getMonth();(mm[m]=mm[m]||[]).push(f.avg)});
+  const ks=Object.keys(mm).map(Number).sort((a,b)=>a-b);
+  chartLine('#chFbTrend',{labels:ks.map(k=>MONTHS[k]),yMax:5,fmt:v=>v.toFixed(1),
+    series:[{name:'Điểm hài lòng TB',color:C.amber,area:true,data:ks.map(k=>+(mm[k].reduce((a,b)=>a+b,0)/mm[k].length).toFixed(2))}]});
+
+  const cats=CATS.filter(c=>F.some(f=>crs(f.course).cat===c));
+  chartBars('#chFbCat',{rotate:true,fmt:v=>v.toFixed(1),labels:cats,
+    series:CRIT.map((k,i)=>({name:k.n,color:PAL[i%6],
+      data:cats.map(c=>{const l=F.filter(f=>crs(f.course).cat===c);return l.length?+(l.reduce((s,f)=>s+f.r[k.k],0)/l.length).toFixed(2):0})}))});
+
+  const KEYS=[['giảng viên','Giảng viên'],['tài liệu','Tài liệu'],['thực tế','Ví dụ thực tế'],['thời lượng','Thời lượng'],['bài tập','Bài tập'],['thực hành','Thực hành'],['tương tác','Tương tác'],['online','Học online'],['hội trường','Cơ sở vật chất'],['nâng cao','Khoá nâng cao']];
+  const themes=KEYS.map(([k,n])=>({n,v:F.filter(f=>f.cmt.toLowerCase().includes(k)).length})).filter(t=>t.v).sort((a,b)=>b.v-a.v);
+  const mx=Math.max(1,...themes.map(t=>t.v));
+  $('#fbThemes').innerHTML=themes.length?themes.map((t,i)=>`<div class="rowline"><span class="rk">${i+1}</span>
+    <div style="flex:1"><div class="tt">${t.n}</div><div class="bar" style="margin-top:5px"><i style="width:${t.v/mx*100}%;background:${PAL[i%6]}"></i></div></div>
+    <b class="num">${t.v}</b></div>`).join(''):'<div class="empty"><b>Chưa có góp ý</b>Gửi phiếu đánh giá để hệ thống phân tích từ khoá.</div>';
+
+  const selc=$('#fbFilterCourse'),keep=selc.value;
+  const withFb=[...new Set(F.map(f=>f.course))];
+  selc.innerHTML='<option value="">Tất cả khoá học</option>'+withFb.map(id=>`<option value="${id}">${esc(trunc(crs(id).name,36))}</option>`).join('');
+  selc.value=[...selc.options].some(o=>o.value===keep)?keep:'';
+  const list=F.filter(f=>!selc.value||f.course===selc.value).slice().reverse().slice(0,10);
+  $('#fbList').innerHTML=list.length?list.map(f=>`<div class="cmt">
+      <div class="who"><span class="av">${initials(emp(f.emp).name)}</span>
+        <div style="flex:1;min-width:0"><div class="tt">${esc(emp(f.emp).name)} <span class="tsub">· ${esc(emp(f.emp).dept)}</span></div>
+        <div class="tsub">${esc(trunc(crs(f.course).name,44))} · ${d2s(parseD(f.date))}</div></div>
+        <div style="text-align:right">${starsMini(f.avg)}<div class="tsub num">${f.avg.toFixed(1)}/5 · NPS ${f.nps}</div></div></div>
+      <p class="m">${esc(f.cmt)}</p></div>`).join('')
+    :'<div class="empty"><b>Chưa có góp ý nào</b>Bấm “Gửi phiếu đánh giá” để thêm phản hồi đầu tiên.</div>';
+}
+
+/* =========================================================
+   BÁO CÁO
+   ========================================================= */
+function renderReport(){
+  const rows=DEPTS.map((d,i)=>{
+    const list=DB.employees.filter(e=>e.dept===d.n),ids=new Set(list.map(e=>e.id));
+    const en=DB.enrollments.filter(e=>ids.has(e.emp));
+    const done=en.filter(e=>e.status==='completed');
+    const fb=DB.feedback.filter(f=>ids.has(f.emp));
+    return{dept:d.n,head:list.length,en:en.length,done:done.length,
+      hours:en.reduce((s,e)=>s+(e.hours||0),0),
+      cost:en.filter(e=>e.status!=='pending').reduce((s,e)=>s+crs(e.course).cost,0),
+      cov:pct(new Set(en.filter(e=>['completed','learning'].includes(e.status)).map(e=>e.emp)).size,list.length),
+      sat:fb.length?fb.reduce((s,f)=>s+f.avg,0)/fb.length:0,color:PAL[i%6]};
+  });
+  chartBars('#chRepDept',{rotate:true,labels:rows.map(r=>r.dept),
+    series:[{name:'Giờ đào tạo',color:C.navy,data:rows.map(r=>r.hours)}],
+    line:{name:'Chi phí (triệu đ)',color:C.amber,data:rows.map(r=>Math.round(r.cost/1e6))}});
+  chartHBars('#chRepCat',{items:CATS.map((c,i)=>{
+      const en=DB.enrollments.filter(e=>crs(e.course).cat===c);
+      const fin=en.filter(e=>['completed','absent'].includes(e.status));
+      return{label:c,value:pct(en.filter(e=>e.status==='completed').length,fin.length||en.length),color:PAL[i%6]}
+    }).sort((a,b)=>b.value-a.value),max:100,suffix:'%'});
+
+  $('#tblRepDept').innerHTML=`<thead><tr><th>Phòng ban</th><th class="n">Nhân sự</th><th class="n">Lượt học</th><th class="n">Hoàn thành</th><th class="n">Giờ</th><th class="n">Giờ/người</th><th class="n">Chi phí</th><th class="n">Phủ ĐT</th><th class="n">Hài lòng</th></tr></thead><tbody>`+
+    rows.map(r=>`<tr><td class="tt">${esc(r.dept)}</td><td class="n">${r.head}</td><td class="n">${r.en}</td><td class="n">${r.done}</td>
+      <td class="n"><b>${nf(r.hours)}</b></td><td class="n">${(r.hours/r.head).toFixed(1)}</td><td class="n">${money(r.cost)}</td>
+      <td class="n">${r.cov}%</td><td class="n">${r.sat?r.sat.toFixed(1):'—'}</td></tr>`).join('')+
+    `<tr style="background:#fafafc;font-weight:700"><td>Toàn công ty</td><td class="n">${DB.employees.length}</td>
+      <td class="n">${DB.enrollments.length}</td><td class="n">${DB.enrollments.filter(e=>e.status==='completed').length}</td>
+      <td class="n">${nf(rows.reduce((s,r)=>s+r.hours,0))}</td><td class="n">${(rows.reduce((s,r)=>s+r.hours,0)/DB.employees.length).toFixed(1)}</td>
+      <td class="n">${money(rows.reduce((s,r)=>s+r.cost,0))}</td><td class="n">—</td><td class="n">—</td></tr></tbody>`;
+
+  $('#tblRepCourse').innerHTML=`<thead><tr><th>Khoá học</th><th>Danh mục</th><th>Hình thức</th><th class="n">Đăng ký</th><th class="n">Hoàn thành</th><th class="n">Tỷ lệ</th><th class="n">Giờ</th><th class="n">Chi phí</th><th class="n">Hài lòng</th></tr></thead><tbody>`+
+    DB.courses.map(c=>{
+      const en=DB.enrollments.filter(e=>e.course===c.id),dn=en.filter(e=>e.status==='completed');
+      const fb=DB.feedback.filter(f=>f.course===c.id);
+      const fin=en.filter(e=>['completed','absent'].includes(e.status));
+      return`<tr><td><div class="tt">${esc(trunc(c.name,40))}</div><div class="tsub">${esc(c.code)}</div></td>
+      <td>${esc(c.cat)}</td><td>${c.mode}</td><td class="n">${en.length}</td><td class="n">${dn.length}</td>
+      <td class="n">${fin.length?pct(dn.length,fin.length)+'%':'—'}</td>
+      <td class="n">${nf(en.reduce((s,e)=>s+(e.hours||0),0))}</td>
+      <td class="n">${money(en.filter(e=>e.status!=='pending').length*c.cost)}</td>
+      <td class="n">${fb.length?(fb.reduce((s,f)=>s+f.avg,0)/fb.length).toFixed(1):'—'}</td></tr>`}).join('')+'</tbody>';
+}
+
+/* =========================================================
+   NHÂN SỰ
+   ========================================================= */
+function renderPeople(){
+  const q=$('#pSearch').value.trim().toLowerCase(),d=$('#pDept').value,srt=$('#pSort').value;
+  let rows=DB.employees.filter(e=>(!q||e.name.toLowerCase().includes(q)||e.code.toLowerCase().includes(q))&&(!d||e.dept===d))
+    .map(e=>{const en=DB.enrollments.filter(x=>x.emp===e.id);
+      return{e,hours:en.reduce((s,x)=>s+(x.hours||0),0),done:en.filter(x=>x.status==='completed').length,
+        learn:en.filter(x=>x.status==='learning').length,total:en.length,
+        sat:DB.feedback.filter(f=>f.emp===e.id).length}});
+  if(srt==='hours')rows.sort((a,b)=>b.hours-a.hours);
+  if(srt==='done')rows.sort((a,b)=>b.done-a.done);
+  if(srt==='none')rows=rows.filter(r=>r.hours===0);
+  if(srt==='name')rows.sort((a,b)=>a.e.name.localeCompare(b.e.name,'vi'));
+  $('#tblPeople').innerHTML=`<thead><tr><th>Nhân viên</th><th>Vị trí</th><th>Phòng ban</th><th class="n">Khoá đã ĐK</th><th class="n">Hoàn thành</th><th class="n">Đang học</th><th class="n">Giờ học</th><th>Mục tiêu 16 giờ/năm</th></tr></thead><tbody>`+
+    (rows.length?rows.map(r=>`<tr><td><div class="who"><span class="av">${initials(r.e.name)}</span><div><div class="tt">${esc(r.e.name)}</div><div class="tsub">${esc(r.e.code)} · ${esc(r.e.email)}</div></div></div></td>
+      <td>${esc(r.e.pos)}</td><td>${esc(r.e.dept)}</td><td class="n">${r.total}</td><td class="n">${r.done}</td><td class="n">${r.learn}</td>
+      <td class="n"><b>${nf(r.hours)}</b></td>
+      <td><div style="display:flex;align-items:center;gap:8px"><div class="bar"><i style="width:${Math.min(100,r.hours/16*100)}%;background:${r.hours>=16?C.teal:r.hours>0?C.amber:C.rose}"></i></div>
+        <span class="tsub num">${Math.min(100,Math.round(r.hours/16*100))}%</span></div></td></tr>`).join('')
+      :`<tr><td colspan="8"><div class="empty"><b>Không tìm thấy nhân viên</b>Thử từ khoá khác hoặc bỏ bộ lọc phòng ban.</div></td></tr>`)+'</tbody>';
+}
+
+/* =========================================================
+   Điều phối chung
+   ========================================================= */
+function renderAll(){
+  refreshMaps();
+  if(S.page==='dash')renderDash();
+  if(S.page==='courses')renderCourses();
+  if(S.page==='enroll')renderEnroll();
+  if(S.page==='online')renderOnline();
+  if(S.page==='offline')renderOffline();
+  if(S.page==='feedback')renderFeedback();
+  if(S.page==='report')renderReport();
+  if(S.page==='people')renderPeople();
+  $('#pillCourses').textContent=DB.courses.length;
+  $('#pillPend').textContent=DB.enrollments.filter(e=>e.status==='pending').length;
+}
+function go(page){
+  S.page=page;
+  $$('.page').forEach(p=>p.classList.toggle('on',p.id==='p-'+page));
+  $$('.nav[data-page]').forEach(n=>n.classList.toggle('on',n.dataset.page===page));
+  window.scrollTo({top:0,behavior:'instant'});
+  if(window.innerWidth<900)$('#shell').classList.add('collapsed');
+  renderAll();
+}
+const openOv=s=>{$(s).classList.add('on');document.body.style.overflow='hidden'};
+const closeOv=()=>{$$('.ov').forEach(o=>o.classList.remove('on'));document.body.style.overflow=''};
+
+function fillSelects(){
+  const opt=(arr,all)=>`<option value="">${all}</option>`+arr.map(a=>`<option>${esc(a)}</option>`).join('');
+  $('#fDept').innerHTML=opt(DEPTS.map(d=>d.n),'Tất cả phòng ban');
+  $('#fCat').innerHTML=opt(CATS,'Tất cả danh mục');
+  $('#fTrainer').innerHTML=opt(TRAINERS,'Tất cả giảng viên');
+  $('#fStatus').innerHTML=`<option value="">Tất cả trạng thái</option><option value="upcoming">Đang mở đăng ký</option><option value="ongoing">Đang diễn ra</option><option value="completed">Đã kết thúc</option>`;
+  $('#cCat').innerHTML=opt(CATS,'Tất cả danh mục');
+  $('#cStatus').innerHTML=$('#fStatus').innerHTML;
+  $('#pDept').innerHTML=opt(DEPTS.map(d=>d.n),'Tất cả phòng ban');
+  $('#mcCat').innerHTML=CATS.map(c=>`<option>${esc(c)}</option>`).join('');
+  $('#mcTrainer').innerHTML=TRAINERS.map(c=>`<option>${esc(c)}</option>`).join('');
+  $('#mcDept').innerHTML=`<option>Tất cả phòng ban</option>`+DEPTS.map(d=>`<option>${esc(d.n)}</option>`).join('');
+  $('#mfEmp').innerHTML=DB.employees.map(e=>`<option value="${e.id}">${esc(e.name)} — ${esc(e.dept)}</option>`).join('');
+  $('#mfCourse').innerHTML=DB.courses.filter(c=>c.status!=='upcoming').map(c=>`<option value="${c.id}">${esc(trunc(c.name,46))}</option>`).join('');
+  $('#mfStars').innerHTML=CRIT.map(k=>`<div style="display:flex;align-items:center;gap:12px;padding:7px 0;border-bottom:1px solid var(--line2)">
+    <div style="flex:1"><b style="font-size:13.5px">${k.n}</b></div><div class="stars" data-crit="${k.k}">${
+      [1,2,3,4,5].map(i=>`<button type="button" data-v="${i}" class="${i<=4?'on':''}"><svg viewBox="0 0 24 24"><path class="s" d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4L12 17.4 6.2 20.4l1.1-6.4L2.6 9.4l6.5-.9z"/></svg></button>`).join('')}</div></div>`).join('');
+  CRIT.forEach(k=>S.fbStars[k.k]=4);
+}
+
+function download(name,text,type='text/plain'){
+  const b=new Blob([text],{type:type+';charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+}
+const csvCell=v=>`"${String(v==null?'':v).replace(/"/g,'""')}"`;
+function csv(rows){return'\uFEFF'+rows.map(r=>r.map(csvCell).join(',')).join('\n')}
+
+/* =========================================================
+   Sự kiện
+   ========================================================= */
+function bind(){
+  $('#burger').onclick=()=>$('#shell').classList.toggle('collapsed');
+  $$('.nav[data-page]').forEach(n=>n.onclick=()=>go(n.dataset.page));
+  $$('.tab').forEach(t=>t.onclick=()=>{
+    $$('.tab').forEach(x=>x.classList.toggle('on',x===t));
+    $$('.tabpane').forEach(p=>p.classList.toggle('on',p.id===t.dataset.tab));
+  });
+  ['#fPeriod','#fDept','#fCat','#fStatus','#fTrainer'].forEach(s=>$(s).onchange=renderDash);
+  $('#fClear').onclick=()=>{['#fDept','#fCat','#fStatus','#fTrainer'].forEach(s=>$(s).value='');$('#fPeriod').value='q3';renderDash()};
+  ['#cSearch','#cCat','#cMode','#cStatus'].forEach(s=>{$(s).oninput=renderCourses;$(s).onchange=renderCourses});
+  ['#oCourse','#oState'].forEach(s=>$(s).onchange=renderOnline);
+  $('#oSearch').oninput=renderOnline;
+  ['#pSearch'].forEach(s=>$(s).oninput=renderPeople);
+  ['#pDept','#pSort'].forEach(s=>$(s).onchange=renderPeople);
+  $('#fbFilterCourse').onchange=renderFeedback;
+  $('#enEmp').onchange=e=>{S.enrollEmp=e.target.value;renderEnroll()};
+  $('#ofCourse').onchange=e=>{S.offCourse=e.target.value;renderOffline()};
+  $('#gsearch').onkeydown=e=>{if(e.key==='Enter'){const q=e.target.value.trim();if(!q)return;
+    if(DB.employees.some(x=>x.name.toLowerCase().includes(q.toLowerCase()))){go('people');$('#pSearch').value=q;renderPeople()}
+    else{go('courses');$('#cSearch').value=q;renderCourses()}}};
+
+  $$('[data-open]').forEach(b=>b.onclick=()=>openOv('#ov'+b.dataset.open[0].toUpperCase()+b.dataset.open.slice(1)));
+  $$('[data-close]').forEach(b=>b.onclick=closeOv);
+  $$('.ov').forEach(o=>o.onclick=e=>{if(e.target===o)closeOv()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeOv()});
+
+  document.addEventListener('click',e=>{
+    const t=e.target.closest('[data-view],[data-reg],[data-app],[data-rej],[data-fin],[data-go]');
+    if(!t)return;
+    if(t.dataset.view)return viewCourse(t.dataset.view);
+    if(t.dataset.go)return go(t.dataset.go);
+    if(t.dataset.reg){
+      const c=CM[t.dataset.reg];
+      if(c.seats-seatsUsed(c.id)<=0)return toast('Khoá đã hết chỗ.','no');
+      DB.enrollments.push({id:'E'+uid(),emp:S.enrollEmp,course:c.id,reg:iso(TODAY),status:'pending',progress:0,score:null,hours:0,attended:false,done:null});
+      toast(`Đã gửi đăng ký “${trunc(c.name,30)}” — chờ HR duyệt.`,'ok');renderAll();return;
+    }
+    if(t.dataset.app){const en=DB.enrollments.find(x=>x.id===t.dataset.app);en.status='enrolled';toast('Đã duyệt đăng ký.','ok');renderAll();return}
+    if(t.dataset.rej){DB.enrollments=DB.enrollments.filter(x=>x.id!==t.dataset.rej);toast('Đã từ chối đăng ký.');renderAll();return}
+    if(t.dataset.fin){
+      const en=DB.enrollments.find(x=>x.id===t.dataset.fin),c=CM[en.course];
+      en.status='completed';en.progress=100;en.hours=c.hours;en.attended=true;en.score=en.score??Math.max(60,en.score||75);en.done=iso(TODAY);
+      toast('Đã ghi nhận hoàn thành — biểu đồ đã cập nhật.','ok');renderAll();return;
+    }
+  });
+  $('#btnApproveAll').onclick=()=>{
+    const n=DB.enrollments.filter(e=>e.status==='pending').length;
+    DB.enrollments.forEach(e=>{if(e.status==='pending')e.status='enrolled'});
+    toast(n?`Đã duyệt ${n} yêu cầu.`:'Không có yêu cầu nào đang chờ.',n?'ok':'');renderAll();
+  };
+
+  /* Online */
+  document.addEventListener('input',e=>{
+    if(e.target.dataset.prog!=null&&e.target.dataset.prog!==''){
+      const en=DB.enrollments.find(x=>x.id===e.target.dataset.prog);if(!en)return;
+      en.progress=+e.target.value;const c=CM[en.course];
+      en.hours=Math.round(c.hours*en.progress/100);
+      if(en.progress>=100){en.status='completed';en.attended=true;en.score=en.score??80;en.done=iso(TODAY)}
+      else if(en.progress>0)en.status='learning';
+      e.target.nextElementSibling.textContent=en.progress+'%';
+    }
+    const id=e.target.dataset.att||e.target.dataset.score||e.target.dataset.hours;
+    if(id&&S.offDraft[S.offCourse]){
+      const d=S.offDraft[S.offCourse][id];if(!d)return;
+      if(e.target.dataset.att!=null&&e.target.type==='checkbox'){d.att=e.target.checked;if(d.att&&!d.hours)d.hours=CM[S.offCourse].hours}
+      if(e.target.dataset.score!=null&&e.target.type==='number'&&e.target.dataset.score)d.score=e.target.value===''?null:+e.target.value;
+      if(e.target.dataset.hours)d.hours=+e.target.value||0;
+    }
+  });
+  document.addEventListener('change',e=>{
+    if(e.target.dataset.prog)renderOnline();
+    if(e.target.dataset.att!=null&&e.target.type==='checkbox')renderOffline();
+  });
+  $('#btnRemind').onclick=()=>{
+    const n=DB.enrollments.filter(e=>e.status==='learning'&&e.progress<40).length;
+    toast(n?`Đã gửi nhắc học tới ${n} học viên chậm tiến độ.`:'Không có học viên nào chậm tiến độ.',n?'ok':'');
+  };
+  $('#btnSyncLms').onclick=()=>{
+    let n=0;DB.enrollments.forEach(e=>{
+      const c=CM[e.course];if(c.mode==='Offline'||e.status!=='learning')return;
+      e.progress=clamp(e.progress+ri(3,14),0,100);e.hours=Math.round(c.hours*e.progress/100);
+      if(e.progress>=100){e.status='completed';e.attended=true;e.score=e.score??ri(65,95);e.done=iso(TODAY)}
+      n++;
+    });
+    toast(`Đã đồng bộ tiến độ ${n} học viên từ hệ thống e-learning.`,'ok');renderAll();
+  };
+
+  /* Offline */
+  $('#ofSave').onclick=offSave;
+  $('#ofFillAll').onclick=()=>{
+    const D=S.offDraft[S.offCourse]||{},c=CM[S.offCourse];
+    Object.values(D).forEach(d=>{d.att=true;d.hours=d.hours||c.hours;if(d.score==null)d.score=ri(62,95)});
+    renderOffline();toast('Đã điền có mặt cho toàn bộ học viên. Kiểm tra lại điểm trước khi lưu.');
+  };
+  $('#ofTemplate').onclick=()=>{
+    const ens=DB.enrollments.filter(e=>e.course===S.offCourse);
+    download('mau-diem-danh-'+CM[S.offCourse].code+'.csv',
+      csv([['Mã NV','Họ tên','Có mặt (1/0)','Điểm','Số giờ'],...ens.map(e=>[emp(e.emp).code,emp(e.emp).name,1,'',CM[S.offCourse].hours])]),'text/csv');
+    toast('Đã tải file mẫu CSV.','ok');
+  };
+  $('#ofApply').onclick=()=>{const t=$('#ofPaste').value.trim();if(!t)return toast('Chưa có dữ liệu để áp dụng.','no');offApplyCSV(t)};
+  const dz=(drop,input,cb)=>{
+    $(drop).onclick=()=>$(input).click();
+    $(input).onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>cb(r.result,f.name);r.readAsText(f);e.target.value=''};
+    ['dragenter','dragover'].forEach(ev=>$(drop).addEventListener(ev,e=>{e.preventDefault();$(drop).classList.add('hot')}));
+    ['dragleave','drop'].forEach(ev=>$(drop).addEventListener(ev,e=>{e.preventDefault();$(drop).classList.remove('hot')}));
+    $(drop).addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(!f)return;const r=new FileReader();r.onload=()=>cb(r.result,f.name);r.readAsText(f)});
+  };
+  dz('#ofDrop','#ofFile',txt=>offApplyCSV(txt.replace(/^.*(Mã NV|Ma NV).*$/im,'')));
+  dz('#imDrop','#imFile',txt=>{$('#imPaste').value=txt});
+  $('#mcDrop').onclick=()=>$('#mcFile').click();
+  $('#mcFile').onchange=e=>{
+    const names=[...e.target.files].map(f=>f.name);
+    $('#mcFiles').dataset.files=JSON.stringify([...JSON.parse($('#mcFiles').dataset.files||'[]'),...names]);
+    $('#mcFiles').innerHTML=JSON.parse($('#mcFiles').dataset.files).map(n=>`<span class="chip">${esc(n)}</span>`).join('');
+  };
+
+  /* Tạo khoá học */
+  $('#mcSave').onclick=()=>{
+    const name=$('#mcName').value.trim(),start=$('#mcStart').value;
+    if(!name||!start){$('#mcName').classList.toggle('err',!name);$('#mcStart').classList.toggle('err',!start);
+      return toast('Cần nhập tên khoá học và ngày bắt đầu.','no')}
+    const hours=+$('#mcHours').value||8;
+    const end=$('#mcEnd').value||start;
+    const s=parseD(start),e2=parseD(end);
+    const id='C'+String(DB.courses.length+1).padStart(3,'0');
+    DB.courses.push({id,code:'KH-'+String(DB.courses.length+1).padStart(3,'0'),name,
+      cat:$('#mcCat').value,mode:$('#mcMode').value,hours,seats:+$('#mcSeats').value||25,
+      start,end,cost:+$('#mcCost').value||0,trainer:$('#mcTrainer').value,dept:$('#mcDept').value,
+      status:e2<TODAY?'completed':s<=TODAY?'ongoing':'upcoming',
+      desc:$('#mcDesc').value.trim()||'Chưa có mô tả.',files:JSON.parse($('#mcFiles').dataset.files||'[]'),quality:4});
+    ['#mcName','#mcDesc','#mcEnd'].forEach(s2=>$(s2).value='');
+    $('#mcFiles').innerHTML='';$('#mcFiles').dataset.files='[]';
+    $$('.err').forEach(x=>x.classList.remove('err'));
+    closeOv();toast(`Đã tạo khoá “${trunc(name,28)}” và mở cổng đăng ký.`,'ok');go('courses');
+  };
+
+  /* Nhập CSV khoá học */
+  $('#imSave').onclick=()=>{
+    const t=$('#imPaste').value.trim();if(!t)return toast('Chưa có dữ liệu để nhập.','no');
+    let ok=0;
+    t.split(/\r?\n/).forEach(l=>{
+      if(!l.trim())return;const p=l.split(/[,;\t]/).map(x=>x.trim());
+      if(p.length<5||/^t[eê]n kho[aá]/i.test(p[0]))return;
+      const n=DB.courses.length+1;
+      const st=p[4],hours=+p[5]||8;
+      DB.courses.push({id:'C'+String(n).padStart(3,'0'),code:'KH-'+String(n).padStart(3,'0'),name:p[0],
+        cat:CATS.includes(p[1])?p[1]:CATS[0],mode:['Online','Offline','Kết hợp'].includes(p[2])?p[2]:'Online',
+        trainer:TRAINERS.includes(p[3])?p[3]:TRAINERS[0],start:st,end:st,hours,seats:+p[6]||30,cost:+p[7]||0,
+        status:parseD(st)<TODAY?'completed':'upcoming',desc:'Nhập từ file CSV.',files:[],quality:4});
+      ok++;
+    });
+    $('#imPaste').value='';closeOv();
+    toast(ok?`Đã nhập ${ok} khoá học từ CSV.`:'Không đọc được dòng hợp lệ nào.',ok?'ok':'no');go('courses');
+  };
+
+  /* Phiếu đánh giá */
+  $('#mfNps').oninput=e=>$('#mfNpsV').textContent=e.target.value;
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('.stars button');if(!b)return;
+    const wrap=b.parentElement,v=+b.dataset.v;
+    S.fbStars[wrap.dataset.crit]=v;
+    [...wrap.children].forEach((x,i)=>x.classList.toggle('on',i<v));
+  });
+  $('#mfSave').onclick=()=>{
+    const empId=$('#mfEmp').value,cid=$('#mfCourse').value;
+    if(!cid)return toast('Chưa có khoá học nào để đánh giá.','no');
+    const r={};CRIT.forEach(k=>r[k.k]=S.fbStars[k.k]||4);
+    const avg=+(CRIT.reduce((s,k)=>s+r[k.k],0)/5).toFixed(2);
+    DB.feedback.push({id:'F'+uid(),emp:empId,course:cid,date:iso(TODAY),r,avg,nps:+$('#mfNps').value,
+      cmt:$('#mfCmt').value.trim()||'Không có nhận xét thêm.'});
+    $('#mfCmt').value='';closeOv();
+    toast('Đã ghi nhận đánh giá — biểu đồ phân tích đã tự cập nhật.','ok');go('feedback');
+  };
+
+  /* Xuất dữ liệu */
+  $('#btnExport').onclick=()=>{download('ascend-lms-data.json',JSON.stringify(DB,null,2),'application/json');toast('Đã xuất toàn bộ dữ liệu JSON.','ok')};
+  $('#btnCsvCourse').onclick=()=>{
+    download('bao-cao-khoa-hoc.csv',csv([['Mã','Tên khoá','Danh mục','Hình thức','Giảng viên','Bắt đầu','Kết thúc','Giờ','Chỗ','Đăng ký','Hoàn thành','Chi phí/HV','Hài lòng'],
+      ...DB.courses.map(c=>{const en=DB.enrollments.filter(e=>e.course===c.id),fb=DB.feedback.filter(f=>f.course===c.id);
+        return[c.code,c.name,c.cat,c.mode,c.trainer,c.start,c.end,c.hours,c.seats,en.length,en.filter(e=>e.status==='completed').length,c.cost,
+          fb.length?(fb.reduce((s,f)=>s+f.avg,0)/fb.length).toFixed(2):'']})]),'text/csv');
+    toast('Đã xuất CSV danh sách khoá học.','ok');
+  };
+  $('#btnCsvEnroll').onclick=()=>{
+    download('bao-cao-luot-hoc.csv',csv([['Mã NV','Họ tên','Phòng ban','Khoá học','Ngày ĐK','Trạng thái','Tiến độ %','Điểm','Giờ'],
+      ...DB.enrollments.map(e=>[emp(e.emp).code,emp(e.emp).name,emp(e.emp).dept,crs(e.course).name,e.reg,ST[e.status],e.progress,e.score??'',e.hours||0])]),'text/csv');
+    toast('Đã xuất CSV lượt học.','ok');
+  };
+  $('#btnPrint').onclick=()=>window.print();
+  $('#btnPrint2').onclick=()=>window.print();
+  $('#btnReset').onclick=()=>{
+    seed();S.offDraft={};S.enrollEmp=null;S.offCourse=null;
+    refreshMaps();fillSelects();toast('Đã khôi phục dữ liệu mẫu ban đầu.','ok');go('dash');
+  };
+  window.addEventListener('resize',()=>{if(window.innerWidth>=900)$('#shell').classList.remove('collapsed')});
+}
+
+/* ---- khởi động ---- */
+seed();refreshMaps();fillSelects();bind();
+$('#mcStart').value=iso(new Date(2026,9,5));
+if(window.innerWidth<900)$('#shell').classList.add('collapsed');
+go('dash');
+</script>
+</body>
+</html>
