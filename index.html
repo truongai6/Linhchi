@@ -266,6 +266,10 @@ th.n{text-align:right}
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 5.5A2.5 2.5 0 016.5 3H12v18H6.5A2.5 2.5 0 014 18.5z"/><path d="M20 5.5A2.5 2.5 0 0017.5 3H12v18h5.5a2.5 2.5 0 002.5-2.5z"/></svg>
     Khoá đào tạo <span class="pill" id="pillCourses">0</span>
   </button>
+  <button class="nav" data-page="import">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M7 9l5-5 5 5M12 4v12"/></svg>
+    Nhập từ Excel
+  </button>
   <button class="nav" data-page="enroll">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 20v-1.5a4 4 0 00-4-4H6a4 4 0 00-4 4V20"/><circle cx="8" cy="7" r="3.4"/><path d="M18 8v6M21 11h-6"/></svg>
     Đăng ký học <span class="pill" id="pillPend">0</span>
@@ -430,7 +434,7 @@ th.n{text-align:right}
       <p class="sub">Tạo khoá, mở cổng đăng ký và theo dõi tình trạng lớp.</p>
     </div>
     <div class="acts">
-      <button class="btn" data-open="import">Nhập từ file CSV</button>
+      <button class="btn" data-go="import">Nhập từ Excel</button>
       <button class="btn amber" data-open="course">+ Thêm khoá đào tạo</button>
     </div>
   </div>
@@ -442,6 +446,54 @@ th.n{text-align:right}
     <select class="f" id="cStatus"></select>
   </div>
   <div class="tw"><table id="tblCourses"></table></div>
+</section>
+
+<!-- ============ IMPORT ============ -->
+<section class="page" id="p-import">
+  <div class="head-row">
+    <div>
+      <div class="eyebrow">Nhập liệu hàng loạt</div>
+      <h1>Nhập dữ liệu từ Excel</h1>
+      <p class="sub">Tải file .xlsx hoặc .csv lên thay vì gõ tay từng người.</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
+    <div class="ch"><h3>Bước 1 — Chọn loại dữ liệu</h3></div>
+    <div class="chips" id="impChips" style="margin:12px 0 10px">
+      <button class="chip on" data-imp="employees">Danh sách nhân viên</button>
+      <button class="chip" data-imp="courses">Danh sách khoá đào tạo</button>
+      <button class="chip" data-imp="enroll">Đăng ký học hàng loạt</button>
+      <button class="chip" data-imp="results">Kết quả học tập</button>
+    </div>
+    <p class="note" id="impHint" style="margin:0 0 12px"></p>
+    <div class="l tsub" style="font-weight:700;margin-bottom:7px">Các cột file cần có (dấu * là bắt buộc)</div>
+    <div class="chips" id="impCols"></div>
+    <div class="hr"></div>
+    <div class="ch"><h3>Bước 2 — Tải file lên</h3>
+      <div class="acts"><button class="btn" id="impTpl">Tải file mẫu Excel</button></div>
+    </div>
+    <p class="note">Hệ thống tự nhận cột theo tên tiêu đề, không cần xếp đúng thứ tự. Chấp nhận .xlsx, .csv — tối đa 10MB.</p>
+    <div class="dz" id="impDrop">
+      <b>Kéo thả file Excel vào đây</b>
+      <span class="tsub">hoặc bấm để chọn file từ máy</span>
+      <input type="file" id="impFile" accept=".xlsx,.xlsm,.csv,.txt" hidden>
+    </div>
+  </div>
+
+  <div class="card" id="impResult" style="display:none">
+    <div class="ch"><h3>Bước 3 — Kiểm tra rồi xác nhận</h3>
+      <div class="acts">
+        <button class="btn" id="impCancel">Huỷ</button>
+        <button class="btn amber" id="impGo">Nhập dữ liệu</button>
+      </div>
+    </div>
+    <div class="strip" id="impStrip" style="margin:12px 0"></div>
+    <div class="l tsub" style="font-weight:700;margin-bottom:7px">Cột đã nhận diện</div>
+    <div class="chips" id="impMap" style="margin-bottom:14px"></div>
+    <div class="tw" style="max-height:460px"><table id="tblImp"></table></div>
+    <p class="note" style="margin-top:10px">Dòng lỗi sẽ được bỏ qua, các dòng hợp lệ vẫn nhập bình thường. Sửa file rồi tải lại để bổ sung phần còn thiếu.</p>
+  </div>
 </section>
 
 <!-- ============ ENROLL ============ -->
@@ -522,7 +574,7 @@ th.n{text-align:right}
     <div class="filters" style="margin:10px 0 0;border:none;padding:0;box-shadow:none">
       <select class="f" id="ofCourse" style="min-width:340px"></select>
       <button class="btn" id="ofFillAll">Đánh dấu tất cả có mặt</button>
-      <button class="btn" id="ofTemplate">Tải file mẫu CSV</button>
+      <button class="btn" id="ofTemplate">Tải file mẫu Excel</button>
       <button class="btn pri" id="ofSave">Lưu kết quả &amp; cập nhật báo cáo</button>
     </div>
   </div>
@@ -535,11 +587,11 @@ th.n{text-align:right}
     <div>
       <div class="card" style="margin-bottom:14px">
         <div class="ch"><h3>Nhập nhanh bằng CSV</h3></div>
-        <p class="note">Dán nội dung từ Excel theo thứ tự: <span class="kbd">Mã NV, Có mặt (1/0), Điểm, Số giờ</span></p>
+        <p class="note">Kéo thả file .xlsx, hoặc dán nội dung theo thứ tự: <span class="kbd">Mã NV, Có mặt (1/0), Điểm, Số giờ</span></p>
         <div class="dz" id="ofDrop">
-          <b>Kéo thả file CSV vào đây</b>
+          <b>Kéo thả file Excel / CSV vào đây</b>
           <span class="tsub">hoặc bấm để chọn file từ máy</span>
-          <input type="file" id="ofFile" accept=".csv,.txt" hidden>
+          <input type="file" id="ofFile" accept=".xlsx,.xlsm,.csv,.txt" hidden>
         </div>
         <div class="fld" style="margin-top:12px">
           <label for="ofPaste">Hoặc dán dữ liệu</label>
@@ -1019,9 +1071,473 @@ function chartRadar(el,{axes,series,max=5}){
 </script>
 <script>
 /* =========================================================
+   Đọc & ghi file .xlsx bằng API sẵn có của trình duyệt.
+   Không dùng thư viện ngoài, chạy được cả khi không có mạng.
+   ========================================================= */
+const XL=(()=>{
+  const dv=b=>new DataView(b);
+  const u8=b=>new Uint8Array(b);
+
+  /* ---- Giải nén ZIP ---- */
+  async function inflate(bytes){
+    if(typeof DecompressionStream==='undefined')
+      throw new Error('Trình duyệt này quá cũ để mở .xlsx. Hãy lưu file sang .csv, hoặc dùng Chrome/Edge/Safari bản mới.');
+    const ds=new DecompressionStream('deflate-raw');
+    const st=new Blob([bytes]).stream().pipeThrough(ds);
+    return new Uint8Array(await new Response(st).arrayBuffer());
+  }
+  async function unzip(buf){
+    const v=dv(buf),n=buf.byteLength;
+    let eo=-1;
+    for(let i=n-22;i>=Math.max(0,n-65558);i--){if(v.getUint32(i,true)===0x06054b50){eo=i;break}}
+    if(eo<0)throw new Error('Không đọc được cấu trúc file Excel.');
+    let cnt=v.getUint16(eo+10,true),off=v.getUint32(eo+16,true);
+    const out={};
+    for(let i=0;i<cnt;i++){
+      if(v.getUint32(off,true)!==0x02014b50)break;
+      const meth=v.getUint16(off+10,true),csz=v.getUint32(off+20,true),
+            nl=v.getUint16(off+28,true),el=v.getUint16(off+30,true),cl=v.getUint16(off+32,true),
+            lho=v.getUint32(off+42,true);
+      const name=new TextDecoder().decode(u8(buf).subarray(off+46,off+46+nl));
+      const lnl=v.getUint16(lho+26,true),lel=v.getUint16(lho+28,true);
+      const start=lho+30+lnl+lel;
+      const raw=u8(buf).subarray(start,start+csz);
+      out[name]=meth===0?Promise.resolve(raw):inflate(raw);
+      off+=46+nl+el+cl;
+    }
+    for(const k in out)out[k]=new TextDecoder().decode(await out[k]);
+    return out;
+  }
+
+  /* ---- Tách chuỗi trong XML ---- */
+  const unesc=s=>s.replace(/&#(\d+);/g,(_,d)=>String.fromCharCode(+d))
+    .replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&');
+  const textOf=x=>{let t='';x.replace(/<t[^>]*>([\s\S]*?)<\/t>/g,(_,v)=>{t+=unesc(v);return''});return t};
+  const colIdx=r=>{const m=/^([A-Z]+)/.exec(r);if(!m)return 0;let n=0;for(const c of m[1])n=n*26+(c.charCodeAt(0)-64);return n-1};
+  const serialDate=n=>{const d=new Date(Date.UTC(1899,11,30)+Math.round(n)*864e5);
+    return `${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}-${String(d.getUTCDate()).padStart(2,'0')}`};
+
+  /* ---- Đọc file thành mảng 2 chiều ---- */
+  async function read(buf){
+    const files=await unzip(buf);
+    let sheetKey=Object.keys(files).find(k=>/^xl\/worksheets\/sheet1\.xml$/i.test(k))
+      ||Object.keys(files).find(k=>/^xl\/worksheets\/.*\.xml$/i.test(k));
+    if(!sheetKey)throw new Error('File Excel không có trang tính nào.');
+
+    const shared=[];
+    const ss=files['xl/sharedStrings.xml'];
+    if(ss)ss.replace(/<si>([\s\S]*?)<\/si>/g,(_,x)=>{shared.push(textOf(x));return''});
+
+    /* cột nào định dạng ngày */
+    const dateStyles=new Set();
+    const st=files['xl/styles.xml'];
+    if(st){
+      const custom=new Set();
+      st.replace(/<numFmt[^>]*numFmtId="(\d+)"[^>]*formatCode="([^"]*)"/g,(_,id,code)=>{
+        if(/[dmy]/i.test(code)&&!/[hs]/.test(code.replace(/m/g,'')))custom.add(+id);return''});
+      const built=new Set([14,15,16,17,22,27,30,36,50,57,58]);
+      const xfs=/<cellXfs[^>]*>([\s\S]*?)<\/cellXfs>/.exec(st);
+      if(xfs){let i=0;xfs[1].replace(/<xf\b[^>]*numFmtId="(\d+)"[^>]*>/g,(_,id)=>{
+        if(built.has(+id)||custom.has(+id))dateStyles.add(i);i++;return''})}
+    }
+
+    const rows=[];
+    files[sheetKey].replace(/<row[^>]*>([\s\S]*?)<\/row>/g,(_,rx)=>{
+      const row=[];
+      rx.replace(/<c\b([^>]*)(?:\/>|>([\s\S]*?)<\/c>)/g,(__,attr,inner='')=>{
+        const ref=/r="([A-Z]+\d+)"/.exec(attr),i=ref?colIdx(ref[1]):row.length;
+        const t=/t="([^"]+)"/.exec(attr),s=/s="(\d+)"/.exec(attr);
+        let val='';
+        if(t&&t[1]==='s'){const v=/<v>([\s\S]*?)<\/v>/.exec(inner);val=v?shared[+v[1]]??'':''}
+        else if(t&&t[1]==='inlineStr')val=textOf(inner);
+        else{const v=/<v>([\s\S]*?)<\/v>/.exec(inner);val=v?unesc(v[1]):'';
+          if(val!==''&&s&&dateStyles.has(+s[1])&&!isNaN(+val))val=serialDate(+val);}
+        row[i]=typeof val==='string'?val.trim():val;
+        return'';
+      });
+      for(let i=0;i<row.length;i++)if(row[i]===undefined)row[i]='';
+      rows.push(row);return'';
+    });
+    while(rows.length&&rows[rows.length-1].every(c=>c===''))rows.pop();
+    return rows;
+  }
+
+  /* ---- Đọc CSV ---- */
+  function readCSV(text){
+    const rows=[];let row=[],cur='',q=false;
+    text=text.replace(/^\uFEFF/,'');
+    for(let i=0;i<text.length;i++){
+      const c=text[i];
+      if(q){ if(c==='"'){ if(text[i+1]==='"'){cur+='"';i++} else q=false } else cur+=c }
+      else if(c==='"')q=true;
+      else if(c===','||c===';'||c==='\t'){row.push(cur.trim());cur=''}
+      else if(c==='\n'){row.push(cur.trim());rows.push(row);row=[];cur=''}
+      else if(c!=='\r')cur+=c;
+    }
+    if(cur!==''||row.length){row.push(cur.trim());rows.push(row)}
+    return rows.filter(r=>r.some(c=>c!==''));
+  }
+
+  /* ---- Ghi file .xlsx (ZIP không nén) ---- */
+  const CRC=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}
+    return b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=t[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}})();
+  const enc=s=>new TextEncoder().encode(s);
+  const xe=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const colName=i=>{let s='';i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=(i-m-1)/26}return s};
+
+  function sheetXml(rows){
+    let x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>';
+    rows.forEach((r,ri)=>{
+      x+=`<row r="${ri+1}">`;
+      r.forEach((v,ci)=>{
+        const ref=colName(ci)+(ri+1);
+        if(v===''||v==null)return;
+        if(typeof v==='number'&&isFinite(v))x+=`<c r="${ref}"><v>${v}</v></c>`;
+        else x+=`<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${xe(v)}</t></is></c>`;
+      });
+      x+='</row>';
+    });
+    return x+'</sheetData></worksheet>';
+  }
+  function zip(files){
+    const parts=[],cd=[];let off=0;
+    files.forEach(f=>{
+      const name=enc(f.name),data=enc(f.data),crc=CRC(data);
+      const lh=new Uint8Array(30+name.length),v=new DataView(lh.buffer);
+      v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(6,0,true);v.setUint16(8,0,true);
+      v.setUint16(10,0,true);v.setUint16(12,0,true);v.setUint32(14,crc,true);
+      v.setUint32(18,data.length,true);v.setUint32(22,data.length,true);
+      v.setUint16(26,name.length,true);v.setUint16(28,0,true);lh.set(name,30);
+      parts.push(lh,data);
+      const ch=new Uint8Array(46+name.length),w=new DataView(ch.buffer);
+      w.setUint32(0,0x02014b50,true);w.setUint16(4,20,true);w.setUint16(6,20,true);
+      w.setUint32(16,crc,true);w.setUint32(20,data.length,true);w.setUint32(24,data.length,true);
+      w.setUint16(28,name.length,true);w.setUint32(42,off,true);ch.set(name,46);
+      cd.push(ch);
+      off+=lh.length+data.length;
+    });
+    const cdSize=cd.reduce((s,c)=>s+c.length,0);
+    const eo=new Uint8Array(22),e=new DataView(eo.buffer);
+    e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);
+    e.setUint32(12,cdSize,true);e.setUint32(16,off,true);
+    const all=[...parts,...cd,eo];
+    const total=all.reduce((s,a)=>s+a.length,0),out=new Uint8Array(total);
+    let p=0;all.forEach(a=>{out.set(a,p);p+=a.length});
+    return out;
+  }
+  function write(rows,sheetName='Sheet1'){
+    return zip([
+      {name:'[Content_Types].xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'},
+      {name:'_rels/.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+      {name:'xl/workbook.xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${xe(sheetName).slice(0,31)}" sheetId="1" r:id="rId1"/></sheets></workbook>`},
+      {name:'xl/_rels/workbook.xml.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'},
+      {name:'xl/worksheets/sheet1.xml',data:sheetXml(rows)}
+    ]);
+  }
+
+  /* ---- Đọc bất kỳ file nào người dùng thả vào ---- */
+  async function readFile(file){
+    const name=(file.name||'').toLowerCase();
+    if(name.endsWith('.xlsx')||name.endsWith('.xlsm'))return read(await file.arrayBuffer());
+    if(name.endsWith('.xls'))throw new Error('Định dạng .xls cũ chưa hỗ trợ — mở bằng Excel rồi lưu lại thành .xlsx.');
+    return readCSV(await file.text());
+  }
+  return{read,readCSV,readFile,write};
+})();
+
+</script>
+<script>
+/* =========================================================
+   Nhập dữ liệu hàng loạt từ Excel / CSV
+   ========================================================= */
+const norm=s=>String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+  .replace(/đ/g,'d').replace(/[^a-z0-9]/g,'');
+const numOf=v=>{const n=Number(String(v).replace(/[^\d.-]/g,''));return isFinite(n)?n:null};
+function dateOf(v){
+  if(!v)return null;
+  const s=String(v).trim();
+  let m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s);
+  if(m)return `${m[1]}-${String(+m[2]).padStart(2,'0')}-${String(+m[3]).padStart(2,'0')}`;
+  m=/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/.exec(s);
+  if(m)return `${m[3]}-${String(+m[2]).padStart(2,'0')}-${String(+m[1]).padStart(2,'0')}`;
+  const n=Number(s);
+  if(isFinite(n)&&n>20000&&n<60000){
+    const d=new Date(Date.UTC(1899,11,30)+Math.round(n)*864e5);
+    return `${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}-${String(d.getUTCDate()).padStart(2,'0')}`;
+  }
+  return null;
+}
+const yesNo=v=>['1','x','co','comat','true','yes','y','dat','datyeucau'].includes(norm(v));
+const findCat=v=>CATS.find(c=>norm(c)===norm(v))||CATS.find(c=>norm(c).includes(norm(v))&&norm(v).length>3);
+const modeOf=v=>{const n=norm(v);
+  if(n.includes('offline')||n.includes('tructiep'))return 'Offline';
+  if(n.includes('kethop')||n.includes('blended')||n.includes('honhop'))return 'Kết hợp';
+  return 'Online'};
+
+const IMP={
+  employees:{
+    title:'Danh sách nhân viên',
+    hint:'Dùng khi thêm nhân sự mới hoặc nạp toàn bộ danh bạ lần đầu.',
+    cols:[
+      {k:'code',n:'Mã NV',req:1,al:['manv','ma','manhanvien','msnv','id']},
+      {k:'name',n:'Họ tên',req:1,al:['hoten','ten','hovaten','tennhanvien','fullname']},
+      {k:'email',n:'Email',al:['email','mail','thudientu']},
+      {k:'dept',n:'Phòng ban',req:1,al:['phongban','bophan','donvi','department']},
+      {k:'pos',n:'Vị trí',al:['vitri','chucdanh','chucvu','position']}
+    ],
+    sample:[['NV057','Nguyễn Văn An','nv057@ascend.vn','Kinh doanh','Nhân viên kinh doanh'],
+            ['NV058','Trần Thu Hằng','nv058@ascend.vn','Marketing','Chuyên viên Content']],
+    check(r,seen){
+      if(!r.code)return 'Thiếu mã nhân viên';
+      if(!r.name)return 'Thiếu họ tên';
+      if(seen.has(norm(r.code)))return 'Mã nhân viên bị lặp trong file';
+      if(DB.employees.some(e=>norm(e.code)===norm(r.code)))return 'Mã nhân viên đã tồn tại trong hệ thống';
+      seen.add(norm(r.code));
+      if(!r.dept)return 'Thiếu phòng ban';
+      return null;
+    },
+    apply(rows){
+      rows.forEach(r=>{
+        if(!DEPTS.some(d=>d.n===r.dept))DEPTS.push({n:r.dept,h:0});
+        DB.employees.push({id:r.code,code:r.code,name:r.name,dept:r.dept,
+          pos:r.pos||'Nhân viên',email:r.email||''});
+      });
+      return 'people';
+    }
+  },
+  courses:{
+    title:'Danh sách khoá đào tạo',
+    hint:'Nạp cả kế hoạch đào tạo năm chỉ bằng một file.',
+    cols:[
+      {k:'name',n:'Tên khoá',req:1,al:['tenkhoa','ten','tenkhoahoc','khoahoc','coursename']},
+      {k:'cat',n:'Danh mục',al:['danhmuc','nhom','loai','category']},
+      {k:'mode',n:'Hình thức',al:['hinhthuc','loaihinh','phuongthuc','mode']},
+      {k:'trainer',n:'Giảng viên',al:['giangvien','trainer','giaovien']},
+      {k:'start',n:'Ngày bắt đầu',req:1,al:['ngaybatdau','batdau','khaigiang','startdate','ngayhoc']},
+      {k:'end',n:'Ngày kết thúc',al:['ngayketthuc','ketthuc','beedate','enddate']},
+      {k:'hours',n:'Số giờ',al:['sogio','thoiluong','gio','hours']},
+      {k:'seats',n:'Số chỗ',al:['socho','sluonghocvien','soluong','chitieu','seats']},
+      {k:'cost',n:'Chi phí',al:['chiphi','hocphi','giatien','cost','chiphihocvien']}
+    ],
+    sample:[['Kỹ năng viết email chuyên nghiệp','Kỹ năng mềm','Online','Trần Minh Quân','2026-10-05','2026-10-16',6,40,800000],
+            ['An toàn lao động quý 4','An toàn lao động','Offline','Vũ Khánh Linh','2026-11-09','2026-11-10',8,30,600000]],
+    check(r,seen){
+      if(!r.name)return 'Thiếu tên khoá học';
+      if(!r.startD)return 'Ngày bắt đầu không hợp lệ (dùng dạng 05/10/2026)';
+      if(seen.has(norm(r.name)))return 'Tên khoá bị lặp trong file';
+      seen.add(norm(r.name));
+      return null;
+    },
+    apply(rows){
+      rows.forEach(r=>{
+        const cat=findCat(r.cat)||r.cat||CATS[0];
+        if(!CATS.includes(cat))CATS.push(cat);
+        const trainer=r.trainer||TRAINERS[0];
+        if(!TRAINERS.includes(trainer))TRAINERS.push(trainer);
+        const n=DB.courses.length+1,end=r.endD||r.startD;
+        DB.courses.push({id:'C'+String(n).padStart(3,'0'),code:'KH-'+String(n).padStart(3,'0'),
+          name:r.name,cat,mode:modeOf(r.mode),trainer,hours:numOf(r.hours)||8,
+          seats:numOf(r.seats)||30,start:r.startD,end,cost:numOf(r.cost)||0,
+          status:parseD(end)<TODAY?'completed':parseD(r.startD)<=TODAY?'ongoing':'upcoming',
+          desc:'Nhập từ file Excel.',files:[],quality:4});
+      });
+      return 'courses';
+    }
+  },
+  enroll:{
+    title:'Đăng ký học hàng loạt',
+    hint:'Ghi danh cả phòng ban vào một khoá mà không phải bấm từng người.',
+    cols:[
+      {k:'code',n:'Mã NV',req:1,al:['manv','ma','manhanvien','msnv']},
+      {k:'course',n:'Mã khoá hoặc tên khoá',req:1,al:['makhoa','khoahoc','tenkhoa','makhoahoc','course']}
+    ],
+    sample:[['NV001','KH-012'],['NV002','KH-012'],['NV003','Lãnh đạo đội nhóm cho quản lý cấp trung']],
+    check(r,seen){
+      const e=DB.employees.find(x=>norm(x.code)===norm(r.code));
+      if(!e)return 'Không tìm thấy nhân viên '+r.code;
+      const c=DB.courses.find(x=>norm(x.code)===norm(r.course)||norm(x.name)===norm(r.course));
+      if(!c)return 'Không tìm thấy khoá học '+r.course;
+      const key=e.id+'|'+c.id;
+      if(seen.has(key))return 'Dòng bị lặp trong file';
+      if(DB.enrollments.some(x=>x.emp===e.id&&x.course===c.id))return 'Nhân viên đã đăng ký khoá này';
+      if(c.seats-seatsUsed(c.id)-[...seen].filter(k=>k.endsWith('|'+c.id)).length<=0)return 'Khoá đã hết chỗ';
+      seen.add(key);r._e=e.id;r._c=c.id;
+      return null;
+    },
+    apply(rows){
+      rows.forEach(r=>DB.enrollments.push({id:'E'+uid(),emp:r._e,course:r._c,reg:iso(TODAY),
+        status:'enrolled',progress:0,score:null,hours:0,attended:false,done:null}));
+      return 'enroll';
+    }
+  },
+  results:{
+    title:'Kết quả học tập sau khoá',
+    hint:'Học xong thì tải file điểm danh lên, báo cáo tự vẽ lại ngay.',
+    cols:[
+      {k:'code',n:'Mã NV',req:1,al:['manv','ma','manhanvien','msnv']},
+      {k:'course',n:'Mã khoá',req:1,al:['makhoa','khoahoc','tenkhoa','makhoahoc','course']},
+      {k:'att',n:'Có mặt',al:['comat','diemdanh','thamdu','attendance','hocvien']},
+      {k:'score',n:'Điểm',al:['diem','diemso','ketqua','score','diemcuoikhoa']},
+      {k:'hours',n:'Số giờ',al:['sogio','gio','thoiluong','hours']}
+    ],
+    sample:[['NV001','KH-001',1,85,16],['NV002','KH-001',1,72,16],['NV003','KH-001',0,'',0]],
+    check(r,seen){
+      const e=DB.employees.find(x=>norm(x.code)===norm(r.code));
+      if(!e)return 'Không tìm thấy nhân viên '+r.code;
+      const c=DB.courses.find(x=>norm(x.code)===norm(r.course)||norm(x.name)===norm(r.course));
+      if(!c)return 'Không tìm thấy khoá học '+r.course;
+      const sc=r.score===''||r.score==null?null:numOf(r.score);
+      if(sc!=null&&(sc<0||sc>100))return 'Điểm phải nằm trong khoảng 0–100';
+      const key=e.id+'|'+c.id;
+      if(seen.has(key))return 'Dòng bị lặp trong file';
+      seen.add(key);r._e=e.id;r._c=c.id;r._s=sc;
+      return null;
+    },
+    apply(rows){
+      let them=0;
+      rows.forEach(r=>{
+        const c=CM[r._c];
+        let en=DB.enrollments.find(x=>x.emp===r._e&&x.course===r._c);
+        if(!en){en={id:'E'+uid(),emp:r._e,course:r._c,reg:iso(parseD(c.start)),status:'enrolled',
+          progress:0,score:null,hours:0,attended:false,done:null};DB.enrollments.push(en);them++}
+        en.attended=yesNo(r.att)||(r._s!=null&&r._s>=60&&r.att==='');
+        en.score=r._s;
+        en.hours=numOf(r.hours)!=null?numOf(r.hours):(en.attended?c.hours:0);
+        if(en.attended&&(en.score||0)>=60){en.status='completed';en.progress=100;en.done=c.end}
+        else if(en.attended){en.status='learning';en.progress=Math.max(en.progress,60)}
+        else{en.status='absent'}
+      });
+      S.offDraft={};
+      if(them)toast(`Đã tự tạo ${them} lượt ghi danh cho học viên chưa có trong danh sách lớp.`);
+      return 'dash';
+    }
+  }
+};
+
+function renderImport(){
+  const spec=IMP[S.impType];
+  $$('#impChips .chip').forEach(c=>c.classList.toggle('on',c.dataset.imp===S.impType));
+  $('#impHint').textContent=spec.hint;
+  $('#impCols').innerHTML=spec.cols.map(c=>
+    `<span class="chip">${esc(c.n)}${c.req?' <b style="color:var(--rose)">*</b>':''}</span>`).join('');
+  const P=S.impParsed;
+  $('#impResult').style.display=P?'block':'none';
+  if(!P)return;
+
+  const okN=P.rows.filter(r=>!r._err).length,badN=P.rows.length-okN;
+  $('#impStrip').innerHTML=[['Dòng đọc được',P.rows.length],['Hợp lệ',okN],['Cần xem lại',badN]]
+    .map((s,i)=>`<div class="mini"><div class="l">${s[0]}</div><div class="v num" style="color:${i===1?'var(--teal)':i===2&&s[1]?'var(--rose)':'inherit'}">${s[1]}</div></div>`).join('');
+  $('#impMap').innerHTML=spec.cols.map(c=>{
+    const i=P.map[c.k];
+    return `<span class="chip">${esc(c.n)} ${i!=null?`<span style="color:var(--teal)">← cột ${String.fromCharCode(65+i)}</span>`
+      :`<span style="color:${c.req?'var(--rose)':'var(--mut)'}">không tìm thấy</span>`}</span>`}).join('');
+  $('#impGo').textContent=`Nhập ${okN} dòng hợp lệ`;
+  $('#impGo').disabled=!okN;
+
+  $('#tblImp').innerHTML=`<thead><tr><th style="width:52px">Dòng</th>`+
+    spec.cols.map(c=>`<th>${esc(c.n)}</th>`).join('')+`<th>Kiểm tra</th></tr></thead><tbody>`+
+    P.rows.slice(0,60).map(r=>`<tr style="${r._err?'background:#fff7f8':''}"><td class="tsub num">${r._row}</td>`+
+      spec.cols.map(c=>`<td>${esc(trunc(String(r[c.k]??''),28))}</td>`).join('')+
+      `<td>${r._err?`<span class="tag off">${esc(r._err)}</span>`:'<span class="tag ok">Hợp lệ</span>'}</td></tr>`).join('')+
+    (P.rows.length>60?`<tr><td colspan="${spec.cols.length+2}" class="tsub" style="text-align:center">… và ${P.rows.length-60} dòng nữa</td></tr>`:'')+
+    '</tbody>';
+}
+
+function impParse(rows2d,fileName){
+  const spec=IMP[S.impType];
+  rows2d=rows2d.filter(r=>r.some(c=>String(c).trim()!==''));
+  if(!rows2d.length){toast('File không có dữ liệu.','no');return}
+
+  /* tìm dòng tiêu đề trong 5 dòng đầu */
+  let hi=0,best=-1;
+  rows2d.slice(0,5).forEach((r,i)=>{
+    const hit=r.filter(c=>spec.cols.some(sc=>sc.al.includes(norm(c))||norm(sc.n)===norm(c))).length;
+    if(hit>best){best=hit;hi=i}
+  });
+  const header=rows2d[hi]||[];
+  const map={};
+  spec.cols.forEach(c=>{
+    let i=header.findIndex(h=>norm(h)===norm(c.n)||c.al.includes(norm(h)));
+    if(i<0)i=header.findIndex(h=>c.al.some(a=>norm(h)&&norm(h).startsWith(a)));
+    if(i>=0)map[c.k]=i;
+  });
+  /* không có tiêu đề khớp thì lấy theo đúng thứ tự cột mẫu */
+  if(Object.keys(map).length<spec.cols.filter(c=>c.req).length){
+    spec.cols.forEach((c,i)=>{if(map[c.k]==null)map[c.k]=i});
+    hi=best>0?hi:-1;
+  }
+  const missing=spec.cols.filter(c=>c.req&&map[c.k]==null);
+  if(missing.length){
+    toast('Thiếu cột bắt buộc: '+missing.map(m=>m.n).join(', '),'no');
+    return;
+  }
+
+  const seen=new Set();
+  const rows=rows2d.slice(hi+1).map((raw,i)=>{
+    const r={_row:hi+2+i};
+    spec.cols.forEach(c=>r[c.k]=String(raw[map[c.k]]??'').trim());
+    r.startD=dateOf(r.start);r.endD=dateOf(r.end);
+    r._err=spec.check(r,seen);
+    return r;
+  }).filter(r=>spec.cols.some(c=>String(r[c.k]||'')!==''));
+
+  S.impParsed={rows,map,file:fileName};
+  renderImport();
+  const ok=rows.filter(r=>!r._err).length;
+  toast(`Đọc xong ${fileName}: ${ok}/${rows.length} dòng hợp lệ.`,ok?'ok':'no');
+}
+
+function impCommit(){
+  const spec=IMP[S.impType],P=S.impParsed;
+  const good=P.rows.filter(r=>!r._err);
+  if(!good.length)return;
+  const page=spec.apply(good);
+  const n=good.length;
+  S.impParsed=null;
+  refreshMaps();fillSelects();
+  toast(`Đã nhập ${n} dòng vào hệ thống.`,'ok');
+  go(page);
+}
+
+function impTemplate(){
+  const spec=IMP[S.impType];
+  const rows=[spec.cols.map(c=>c.n+(c.req?' *':'')),...spec.sample];
+  const bytes=XL.write(rows,spec.title.slice(0,30));
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  a.download='mau-'+S.impType+'.xlsx';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+  toast('Đã tải file mẫu Excel.','ok');
+}
+
+async function impRead(file){
+  try{
+    if(file.size>10*1024*1024)return toast('File quá lớn (tối đa 10MB).','no');
+    const rows=await XL.readFile(file);
+    impParse(rows,file.name);
+  }catch(err){
+    toast('Không đọc được file: '+err.message,'no');
+  }
+}
+
+function bindImport(){
+  $$('#impChips .chip').forEach(c=>c.onclick=()=>{S.impType=c.dataset.imp;S.impParsed=null;renderImport()});
+  $('#impTpl').onclick=impTemplate;
+  $('#impGo').onclick=impCommit;
+  $('#impCancel').onclick=()=>{S.impParsed=null;renderImport()};
+  const d=$('#impDrop');
+  d.onclick=()=>$('#impFile').click();
+  $('#impFile').onchange=e=>{const f=e.target.files[0];if(f)impRead(f);e.target.value=''};
+  ['dragenter','dragover'].forEach(ev=>d.addEventListener(ev,e=>{e.preventDefault();d.classList.add('hot')}));
+  ['dragleave','drop'].forEach(ev=>d.addEventListener(ev,e=>{e.preventDefault();d.classList.remove('hot')}));
+  d.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)impRead(f)});
+}
+</script>
+<script>
+/* =========================================================
    Trạng thái ứng dụng
    ========================================================= */
-const S={page:'dash',tab:'t1',enrollEmp:null,offCourse:null,offDraft:{},fbStars:{},filters:{}};
+const S={page:'dash',tab:'t1',impType:'employees',impParsed:null,enrollEmp:null,offCourse:null,offDraft:{},fbStars:{},filters:{}};
 const empMap=()=>Object.fromEntries(DB.employees.map(e=>[e.id,e]));
 const crsMap=()=>Object.fromEntries(DB.courses.map(c=>[c.id,c]));
 let EM={},CM={};
@@ -1379,6 +1895,25 @@ function offSave(){
   toast(`Đã lưu kết quả cho ${n} học viên — báo cáo đã cập nhật.`,'ok');
   renderAll();
 }
+function offApplyRows(rows){
+  const D=S.offDraft[S.offCourse]||{};let ok=0,bad=0;
+  rows.forEach(r=>{
+    const code=String(r[0]??'').trim();
+    if(!code||/^(m[aã]\s*nv|stt)/i.test(code))return;
+    const e=DB.enrollments.find(x=>x.course===S.offCourse&&
+      (norm(emp(x.emp).code)===norm(code)||norm(emp(x.emp).name)===norm(code)));
+    if(!e){bad++;return}
+    /* file mẫu có cột Họ tên ở giữa nên dò theo số cột */
+    const off=r.length>=5?2:1;
+    D[e.id]={att:yesNo(r[off]),
+      score:r[off+1]===''||r[off+1]==null?null:numOf(r[off+1]),
+      hours:numOf(r[off+2])||0};
+    ok++;
+  });
+  renderOffline();
+  toast(ok?`Đã nạp ${ok} dòng vào bảng${bad?`, bỏ qua ${bad} dòng không khớp mã nhân viên`:''}.`
+    :'Không có dòng nào khớp mã nhân viên của lớp này.',ok?'ok':'no');
+}
 function offApplyCSV(text){
   const D=S.offDraft[S.offCourse]||{};let ok=0,bad=0;
   text.split(/\r?\n/).forEach(line=>{
@@ -1521,6 +2056,7 @@ function renderAll(){
   if(S.page==='feedback')renderFeedback();
   if(S.page==='report')renderReport();
   if(S.page==='people')renderPeople();
+  if(S.page==='import')renderImport();
   $('#pillCourses').textContent=DB.courses.length;
   $('#pillPend').textContent=DB.enrollments.filter(e=>e.status==='pending').length;
 }
@@ -1661,10 +2197,15 @@ function bind(){
     renderOffline();toast('Đã điền có mặt cho toàn bộ học viên. Kiểm tra lại điểm trước khi lưu.');
   };
   $('#ofTemplate').onclick=()=>{
-    const ens=DB.enrollments.filter(e=>e.course===S.offCourse);
-    download('mau-diem-danh-'+CM[S.offCourse].code+'.csv',
-      csv([['Mã NV','Họ tên','Có mặt (1/0)','Điểm','Số giờ'],...ens.map(e=>[emp(e.emp).code,emp(e.emp).name,1,'',CM[S.offCourse].hours])]),'text/csv');
-    toast('Đã tải file mẫu CSV.','ok');
+    const c=CM[S.offCourse],ens=DB.enrollments.filter(e=>e.course===S.offCourse);
+    const rows=[['Mã NV','Họ tên','Có mặt (1/0)','Điểm','Số giờ'],
+      ...ens.map(e=>[emp(e.emp).code,emp(e.emp).name,1,'',c.hours])];
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([XL.write(rows,'Diem danh')],
+      {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+    a.download='diem-danh-'+c.code+'.xlsx';a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+    toast('Đã tải file mẫu Excel kèm sẵn danh sách lớp.','ok');
   };
   $('#ofApply').onclick=()=>{const t=$('#ofPaste').value.trim();if(!t)return toast('Chưa có dữ liệu để áp dụng.','no');offApplyCSV(t)};
   const dz=(drop,input,cb)=>{
@@ -1674,7 +2215,19 @@ function bind(){
     ['dragleave','drop'].forEach(ev=>$(drop).addEventListener(ev,e=>{e.preventDefault();$(drop).classList.remove('hot')}));
     $(drop).addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(!f)return;const r=new FileReader();r.onload=()=>cb(r.result,f.name);r.readAsText(f)});
   };
-  dz('#ofDrop','#ofFile',txt=>offApplyCSV(txt.replace(/^.*(Mã NV|Ma NV).*$/im,'')));
+  const dzFile=(drop,input,cb)=>{
+    $(drop).onclick=()=>$(input).click();
+    $(input).onchange=e=>{const f=e.target.files[0];if(f)cb(f);e.target.value=''};
+    ['dragenter','dragover'].forEach(ev=>$(drop).addEventListener(ev,e=>{e.preventDefault();$(drop).classList.add('hot')}));
+    ['dragleave','drop'].forEach(ev=>$(drop).addEventListener(ev,e=>{e.preventDefault();$(drop).classList.remove('hot')}));
+    $(drop).addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)cb(f)});
+  };
+  dzFile('#ofDrop','#ofFile',async f=>{
+    try{
+      const rows=await XL.readFile(f);
+      offApplyRows(rows);
+    }catch(err){toast('Không đọc được file: '+err.message,'no')}
+  });
   dz('#imDrop','#imFile',txt=>{$('#imPaste').value=txt});
   $('#mcDrop').onclick=()=>$('#mcFile').click();
   $('#mcFile').onchange=e=>{
@@ -1761,6 +2314,7 @@ function bind(){
     seed();S.offDraft={};S.enrollEmp=null;S.offCourse=null;
     refreshMaps();fillSelects();toast('Đã khôi phục dữ liệu mẫu ban đầu.','ok');go('dash');
   };
+  bindImport();
   window.addEventListener('resize',()=>{if(window.innerWidth>=900)$('#shell').classList.remove('collapsed')});
 }
 
